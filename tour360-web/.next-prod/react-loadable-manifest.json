@@ -1,0 +1,36 @@
+{
+  "..\\node_modules\\next\\dist\\client\\index.js -> ../pages/_app": {
+    "id": 5139,
+    "files": [
+      "static/chunks/139.7a5a8e93a21948c1.js"
+    ]
+  },
+  "..\\node_modules\\next\\dist\\client\\index.js -> ../pages/_error": {
+    "id": 9265,
+    "files": [
+      "static/chunks/646.c15f3083fe2d7a54.js"
+    ]
+  },
+  "app\\(public)\\destinations\\page.tsx -> @/components/home/RealHubMap": {
+    "id": 1894,
+    "files": [
+      "static/css/b929557758205abd.css",
+      "static/chunks/ca4dcb09.cd2bafb90c38a610.js",
+      "static/chunks/513.4e48684a79d615b2.js"
+    ]
+  },
+  "app\\(public)\\page.tsx -> @/components/hero/Hero360Stage": {
+    "id": 8633,
+    "files": [
+      "static/chunks/633.4911d1cc9e37b7cf.js"
+    ]
+  },
+  "components\\home\\CustomJourneyPlanner.tsx -> @/components/home/RealHubMap": {
+    "id": 1894,
+    "files": [
+      "static/css/b929557758205abd.css",
+      "static/chunks/ca4dcb09.cd2bafb90c38a610.js",
+      "static/chunks/894.1c4b37b828da8b14.js"
+    ]
+  }
+}

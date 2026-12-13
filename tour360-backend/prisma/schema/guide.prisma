@@ -1,0 +1,52 @@
+model Guide {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  email              String                  @unique
+  phone              String?                 @unique
+  passwordHash       String                  @map("password_hash")
+  fullName           String                  @map("full_name")
+  avatarUrl          String?                 @map("avatar_url")
+  branchId           String                  @map("branch_id") @db.Uuid
+  category           String
+  languages          String[]
+  specialisations    String[]
+  qualifications     Json                    @default("[]")
+  yearsExperience    Int                     @default(0) @map("years_experience")
+  certificates       Json                    @default("[]")
+  verificationStatus GuideVerificationStatus @default(pending) @map("verification_status")
+  compensationConfig Json                    @default("{}") @map("compensation_config")
+  ratingAvg          Decimal                 @default(0) @map("rating_avg") @db.Decimal(3, 2)
+  ratingCount        Int                     @default(0) @map("rating_count")
+  punctualityScore   Int                     @default(100) @map("punctuality_score")
+  preferredLanguage  String                  @default("en") @map("preferred_language")
+  status             UserStatus              @default(active)
+  createdAtUtc       DateTime                @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc       DateTime                @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  branch         Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  availabilities Availability[]
+  tourSessions   TourSession[]
+  bookings       Booking[]
+  notifications  Notification[]
+
+  @@index([branchId, verificationStatus])
+  @@map("guides")
+}
+
+model Availability {
+  id           String    @id @default(uuid()) @db.Uuid
+  branchId     String    @map("branch_id") @db.Uuid
+  guideId      String    @map("guide_id") @db.Uuid
+  dayOfWeek    Int?      @map("day_of_week") @db.SmallInt
+  specificDate DateTime? @map("specific_date") @db.Date
+  windowsJson  Json      @default("[]") @map("windows_json")
+  timezone     String
+  isBlocked    Boolean   @default(false) @map("is_blocked")
+  createdAtUtc DateTime  @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  guide  Guide  @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@index([guideId, specificDate])
+  @@index([branchId, dayOfWeek])
+  @@map("availability")
+}

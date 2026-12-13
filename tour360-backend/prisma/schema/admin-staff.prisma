@@ -1,0 +1,27 @@
+model AdminStaff {
+  id                String     @id @default(uuid()) @db.Uuid
+  email             String     @unique
+  phone             String?    @unique
+  passwordHash      String     @map("password_hash")
+  fullName          String     @map("full_name")
+  avatarUrl         String?    @map("avatar_url")
+  orgScopeLevel     ScopeLevel @default(global) @map("org_scope_level")
+  countryId         String?    @map("country_id") @db.Uuid
+  stateId           String?    @map("state_id") @db.Uuid
+  cityId            String?    @map("city_id") @db.Uuid
+  branchId          String?    @map("branch_id") @db.Uuid
+  preferredLanguage String     @default("en") @map("preferred_language")
+  status            UserStatus @default(active)
+  createdAtUtc      DateTime   @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc      DateTime   @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  branch        Branch?        @relation("BranchStaff", fields: [branchId], references: [id], onDelete: SetNull)
+  staffRoles    StaffRole[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  submittedLogs ApprovalLog[]  @relation("ApprovalSubmitter")
+  reviewedLogs  ApprovalLog[]  @relation("ApprovalReviewer")
+
+  @@index([branchId])
+  @@map("admin_staff")
+}

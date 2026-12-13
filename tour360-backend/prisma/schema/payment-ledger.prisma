@@ -1,0 +1,100 @@
+model Payment {
+  id               String         @id @default(uuid()) @db.Uuid
+  referenceType    String         @map("reference_type")
+  referenceId      String         @map("reference_id") @db.Uuid
+  customerId       String         @map("customer_id") @db.Uuid
+  gateway          PaymentGateway
+  gatewayOrderId   String         @unique @map("gateway_order_id")
+  gatewayPaymentId String?        @map("gateway_payment_id")
+  amountMinor      BigInt         @map("amount_minor")
+  currency         String         @db.Char(3)
+  status           PaymentStatus  @default(created)
+  webhookEventIds  String[]       @default([]) @map("webhook_event_ids")
+  verifiedAtUtc    DateTime?      @map("verified_at_utc") @db.Timestamptz
+  createdAtUtc     DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc     DateTime       @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  refunds  Refund[]
+
+  @@index([referenceType, referenceId])
+  @@index([customerId, createdAtUtc])
+  @@map("payments")
+}
+
+model Refund {
+  id                 String       @id @default(uuid()) @db.Uuid
+  paymentId          String       @map("payment_id") @db.Uuid
+  referenceType      String       @map("reference_type")
+  referenceId        String       @map("reference_id") @db.Uuid
+  requestedByStaffId String?      @map("requested_by_staff_id") @db.Uuid
+  approvedByStaffId  String?      @map("approved_by_staff_id") @db.Uuid
+  amountMinor        BigInt       @map("amount_minor")
+  currency           String       @db.Char(3)
+  reason             String
+  policyApplied      String?      @map("policy_applied")
+  gatewayRefundId    String?      @map("gateway_refund_id")
+  status             RefundStatus @default(requested)
+  createdAtUtc       DateTime     @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc       DateTime     @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@index([status])
+  @@map("refunds")
+}
+
+model Commission {
+  id                 String           @id @default(uuid()) @db.Uuid
+  sourceType         String           @map("source_type")
+  sourceId           String           @map("source_id") @db.Uuid
+  branchId           String           @map("branch_id") @db.Uuid
+  guideId            String?          @map("guide_id") @db.Uuid
+  grossMinor         BigInt           @map("gross_minor")
+  gatewayFeeMinor    BigInt           @default(0) @map("gateway_fee_minor")
+  taxMinor           BigInt           @default(0) @map("tax_minor")
+  platformShareMinor BigInt           @map("platform_share_minor")
+  branchShareMinor   BigInt           @map("branch_share_minor")
+  guideShareMinor    BigInt           @default(0) @map("guide_share_minor")
+  currency           String           @db.Char(3)
+  settlementStatus   SettlementStatus @default(unsettled) @map("settlement_status")
+  createdAtUtc       DateTime         @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  branch            Branch             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  payoutCommissions PayoutCommission[]
+
+  @@unique([sourceType, sourceId])
+  @@index([branchId, settlementStatus])
+  @@map("commissions")
+}
+
+model Payout {
+  id                String       @id @default(uuid()) @db.Uuid
+  recipientType     String       @map("recipient_type")
+  recipientId       String       @map("recipient_id") @db.Uuid
+  periodStartUtc    DateTime     @map("period_start_utc") @db.Timestamptz
+  periodEndUtc      DateTime     @map("period_end_utc") @db.Timestamptz
+  deductionsMinor   BigInt       @default(0) @map("deductions_minor")
+  netAmountMinor    BigInt       @map("net_amount_minor")
+  currency          String       @db.Char(3)
+  status            PayoutStatus @default(pending_approval)
+  approvedByStaffId String?      @map("approved_by_staff_id") @db.Uuid
+  createdAtUtc      DateTime     @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  payoutCommissions PayoutCommission[]
+
+  @@index([recipientType, recipientId, status])
+  @@map("payouts")
+}
+
+model PayoutCommission {
+  payoutId     String @map("payout_id") @db.Uuid
+  commissionId String @map("commission_id") @db.Uuid
+
+  payout     Payout     @relation(fields: [payoutId], references: [id], onDelete: Cascade)
+  commission Commission @relation(fields: [commissionId], references: [id], onDelete: Cascade)
+
+  @@id([payoutId, commissionId])
+  @@map("payout_commissions")
+}

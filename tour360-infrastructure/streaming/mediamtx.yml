@@ -1,0 +1,21 @@
+# MediaMTX configuration for decoupled 360°/2D RTMP/SRT ingest -> HLS
+logLevel: info
+api: yes
+apiAddress: :9997
+
+rtmp: yes
+rtmpAddress: :1935
+
+srt: yes
+srtAddress: :8890
+
+hls: yes
+hlsAddress: :8888
+hlsAllowOrigin: '*'
+hlsVariant: lowLatency
+hlsSegmentDuration: 2s
+
+paths:
+  ~^tours/.*$:
+    # Validate guide stream key with tour360-backend before allowing publish
+    runOnInitRestart: no

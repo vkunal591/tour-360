@@ -1,0 +1,14 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/(customer)/bookings/page": "app/(customer)/bookings/page.js",
+  "/(customer)/bookings/new/page": "app/(customer)/bookings/new/page.js",
+  "/(public)/page": "app/(public)/page.js",
+  "/(customer)/support/page": "app/(customer)/support/page.js",
+  "/(customer)/orders/page": "app/(customer)/orders/page.js",
+  "/(public)/marketplace/page": "app/(public)/marketplace/page.js",
+  "/(public)/login/page": "app/(public)/login/page.js",
+  "/(public)/destinations/[slug]/page": "app/(public)/destinations/[slug]/page.js",
+  "/(public)/destinations/page": "app/(public)/destinations/page.js",
+  "/virtual-tour/[sessionId]/page": "app/virtual-tour/[sessionId]/page.js",
+  "/(public)/theme/page": "app/(public)/theme/page.js"
+}

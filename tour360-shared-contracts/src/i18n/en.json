@@ -1,0 +1,161 @@
+{
+  "common": {
+    "brandName": "Tour360",
+    "tagline": "Explore the world without physically travelling",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "searchPlaceholder": "Search destinations, monuments, or live tours...",
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "language": "Language",
+    "currency": "Currency",
+    "status": {
+      "draft": "Draft",
+      "pending_approval": "Pending Approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "published": "Published",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "nav": {
+    "discover": "Discover",
+    "explore": "Explore",
+    "destinations": "Destinations",
+    "tours": "Virtual Tours",
+    "bookings": "My Bookings",
+    "marketplace": "Marketplace",
+    "orders": "Orders",
+    "profile": "Profile",
+    "adminPanel": "Admin Panel",
+    "branchPanel": "Branch Panel"
+  },
+  "auth": {
+    "login": "Sign In",
+    "register": "Create Account",
+    "logout": "Sign Out",
+    "continueWithGoogle": "Continue with Google",
+    "phoneOtp": "Sign in with Phone OTP"
+  },
+  "discovery": {
+    "heroTitle": "Step inside world heritage live in 360° & VR",
+    "heroSubtitle": "Book guided virtual tours with verified historians and shop authentic local crafts delivered worldwide.",
+    "trending": "Trending Destinations",
+    "experiences": {
+      "2d_normal": "Normal 2D",
+      "360": "360° Interactive",
+      "vr_webxr": "WebXR VR",
+      "historical_interactive": "Historical 3D"
+    }
+  },
+  "vr": {
+    "enterVr": "Enter VR Mode",
+    "exitVr": "Exit VR",
+    "openInHeadset": "Open in VR Headset Browser",
+    "androidFallbackNote": "Android plays 2D & 360° gyroscope tours natively. Pair a VR headset browser for WebXR."
+  },
+  "admin": {
+    "title": "Head Office Admin",
+    "rolesPermissions": "Roles & Permissions",
+    "createRole": "Create Custom Role",
+    "approvalQueue": "Branch Submission Approvals",
+    "modules": {
+      "rbacSettings": "RBAC & System Settings",
+      "customers": "Customers",
+      "geoBranches": "Geo, Branches & Franchises",
+      "guidesSchedules": "Guides & Schedules",
+      "destinations": "Destinations",
+      "toursPackages": "Tours, Packages & Pricing",
+      "bookingsSessions": "Bookings & Live Sessions",
+      "marketplaceOrders": "Marketplace & Orders",
+      "financePayments": "Finance & Settlements",
+      "operationsGrowth": "Support, Quality & Marketing"
+    }
+  },
+  "branch": {
+    "companyOwnedBanner": "Company-Owned Branch: New destinations, packages, and products default to Pending Approval until approved by a Branch Administrator.",
+    "franchiseBanner": "Franchise Branch: You operate centrally published destinations, packages, and products. Independent creation and pricing edits are restricted.",
+    "mySubmissions": "My Submissions"
+  },
+  "validation": {
+    "required": "This field is required",
+    "emailInvalid": "Enter a valid email address",
+    "passwordMin": "Password must be at least 8 characters",
+    "nameMin": "Name must be at least 2 characters",
+    "phoneInvalid": "Enter a valid phone number",
+    "otpLength": "OTP must be 6 digits",
+    "selectAtLeastOne": "Select at least one option",
+    "summaryMin": "Please enter a more detailed description",
+    "pricePositive": "Price must be greater than zero",
+    "slugFormat": "Use lowercase letters, numbers, and underscores only",
+    "filmingConsentRequired": "Filming permission confirmation is required"
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "Invalid email or password.",
+    "AUTH_TOKEN_EXPIRED": "Your session expired. Please sign in again.",
+    "OTP_INVALID_OR_EXPIRED": "The verification code is invalid or expired.",
+    "FORBIDDEN_PERMISSION": "You do not have permission for this action.",
+    "FORBIDDEN_SCOPE": "This record is outside your assigned territory or branch.",
+    "FORBIDDEN_FRANCHISE_CREATION": "Franchises cannot create destinations, tour packages, or products.",
+    "SUBMISSION_PENDING_APPROVAL": "This item is pending approval and cannot be published directly.",
+    "SUBMISSION_ALREADY_REVIEWED": "This submission has already been reviewed.",
+    "INVALID_STATE_TRANSITION": "This status transition is not allowed.",
+    "SLOT_LOCK_CONFLICT": "This tour slot was just reserved by another guest. Please pick another slot.",
+    "CAPACITY_EXCEEDED": "Requested participants exceed remaining tour capacity.",
+    "GUIDE_UNAVAILABLE": "The selected guide is unavailable at this time.",
+    "PAYMENT_SIGNATURE_INVALID": "Payment verification failed. No charge was confirmed.",
+    "REFUND_NOT_ELIGIBLE": "This booking is outside the refundable window.",
+    "OUT_OF_STOCK": "Insufficient branch stock for one or more items.",
+    "BRANCH_FULFILMENT_UNAVAILABLE": "No fulfilment branch covers this delivery address.",
+    "VALIDATION_FAILED": "Please fix the highlighted form errors.",
+    "NOT_FOUND": "The requested resource was not found.",
+    "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "NETWORK_OFFLINE": "You appear to be offline. Check your connection.",
+    "SERVER_ERROR": "Something went wrong on our side. Please try again."
+  },
+  "toasts": {
+    "auth": {
+      "loginSuccess": "Welcome back!",
+      "logoutSuccess": "Signed out successfully.",
+      "otpSent": "Verification OTP sent."
+    },
+    "preferences": {
+      "saved": "Preferences updated."
+    },
+    "branch": {
+      "submissionCreatedPendingApproval": "Submitted for review — status is Pending Approval until approved by a Branch Administrator."
+    },
+    "admin": {
+      "submissionApproved": "Submission approved.",
+      "submissionRejected": "Submission rejected with feedback.",
+      "submissionPublished": "Submission published live to customers.",
+      "roleCreated": "Role created successfully.",
+      "roleUpdated": "Role updated.",
+      "permissionsUpdated": "Role permissions updated and cache refreshed.",
+      "staffRolesUpdated": "Staff roles and territory scope updated."
+    },
+    "booking": {
+      "slotLocked": "Slot held for 15 minutes. Complete payment to confirm.",
+      "confirmed": "Booking confirmed! Your virtual tour details are ready."
+    },
+    "payment": {
+      "failed": "Payment did not complete. Please try again."
+    },
+    "cart": {
+      "itemAdded": "Added to cart."
+    },
+    "vr": {
+      "handoffCodeReady": "VR headset pairing link is ready."
+    },
+    "network": {
+      "offline": "Connection lost. Retrying when online."
+    }
+  }
+}

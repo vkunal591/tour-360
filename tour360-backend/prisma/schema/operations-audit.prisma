@@ -1,0 +1,154 @@
+model Notification {
+  id            String    @id @default(uuid()) @db.Uuid
+  recipientType UserType  @default(customer) @map("recipient_type")
+  customerId    String?   @map("customer_id") @db.Uuid
+  staffId       String?   @map("staff_id") @db.Uuid
+  guideId       String?   @map("guide_id") @db.Uuid
+  channel       String
+  templateKey   String    @map("template_key")
+  title         String
+  body          String
+  data          Json      @default("{}")
+  readAtUtc     DateTime? @map("read_at_utc") @db.Timestamptz
+  sentAtUtc     DateTime  @default(now()) @map("sent_at_utc") @db.Timestamptz
+  createdAtUtc  DateTime  @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  customer Customer?   @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staff    AdminStaff? @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  guide    Guide?      @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, readAtUtc, createdAtUtc])
+  @@index([staffId, readAtUtc, createdAtUtc])
+  @@index([guideId, readAtUtc, createdAtUtc])
+  @@map("notifications")
+}
+
+model SupportTicket {
+  id                    String         @id @default(uuid()) @db.Uuid
+  ticketCode            String         @unique @map("ticket_code")
+  customerId            String         @map("customer_id") @db.Uuid
+  category              String
+  referenceId           String?        @map("reference_id")
+  branchId              String?        @map("branch_id") @db.Uuid
+  assignedStaffId       String?        @map("assigned_staff_id") @db.Uuid
+  escalatedToHeadOffice Boolean        @default(false) @map("escalated_to_head_office")
+  priority              TicketPriority @default(medium)
+  status                TicketStatus   @default(open)
+  subject               String
+  messagesJson          Json           @default("[]") @map("messages_json")
+  createdAtUtc          DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc          DateTime       @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  customer Customer @relation("CustomerSupportTickets", fields: [customerId], references: [id], onDelete: Restrict)
+  branch   Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([customerId, status])
+  @@index([branchId, status])
+  @@map("support_tickets")
+}
+
+model Review {
+  id               String   @id @default(uuid()) @db.Uuid
+  targetType       String   @map("target_type")
+  targetId         String   @map("target_id") @db.Uuid
+  customerId       String   @map("customer_id") @db.Uuid
+  bookingOrOrderId String   @map("booking_or_order_id") @db.Uuid
+  rating           Int      @db.SmallInt
+  comment          String?
+  moderationStatus String   @default("published") @map("moderation_status")
+  createdAtUtc     DateTime @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([targetType, targetId, moderationStatus])
+  @@map("reviews")
+}
+
+model Coupon {
+  id            String       @id @default(uuid()) @db.Uuid
+  code          String       @unique
+  scope         String       @default("global")
+  discountType  DiscountType @map("discount_type")
+  discountValue Int          @map("discount_value")
+  currency      String       @default("USD") @db.Char(3)
+  maxUses       Int          @default(1000) @map("max_uses")
+  usedCount     Int          @default(0) @map("used_count")
+  validFromUtc  DateTime     @map("valid_from_utc") @db.Timestamptz
+  validUntilUtc DateTime     @map("valid_until_utc") @db.Timestamptz
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAtUtc  DateTime     @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  @@map("coupons")
+}
+
+model CmsBanner {
+  id           String   @id @default(uuid()) @db.Uuid
+  placement    String   @default("hero")
+  title        String
+  subtitle     String?
+  ctaLabel     String?  @map("cta_label")
+  ctaUrl       String?  @map("cta_url")
+  imageCdnUrl  String?  @map("image_cdn_url")
+  isActive     Boolean  @default(true) @map("is_active")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAtUtc DateTime @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc DateTime @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  @@index([placement, isActive, sortOrder])
+  @@map("cms_banners")
+}
+
+model ApprovalLog {
+  id                 String         @id @default(uuid()) @db.Uuid
+  entityType         String         @map("entity_type")
+  entityId           String         @map("entity_id") @db.Uuid
+  branchId           String         @map("branch_id") @db.Uuid
+  submittedByStaffId String         @map("submitted_by_staff_id") @db.Uuid
+  reviewerStaffId    String?        @map("reviewer_staff_id") @db.Uuid
+  reviewerRole       String?        @map("reviewer_role")
+  fromStatus         ApprovalStatus @map("from_status")
+  toStatus           ApprovalStatus @map("to_status")
+  decision           String
+  comment            String?
+  createdAtUtc       DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  branch      Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  submittedBy AdminStaff  @relation("ApprovalSubmitter", fields: [submittedByStaffId], references: [id], onDelete: Restrict)
+  reviewer    AdminStaff? @relation("ApprovalReviewer", fields: [reviewerStaffId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAtUtc])
+  @@index([branchId, createdAtUtc])
+  @@map("approval_logs")
+}
+
+model AuditLog {
+  id           String    @id @default(uuid()) @db.Uuid
+  actorType    UserType? @map("actor_type")
+  actorStaffId String?   @map("actor_staff_id") @db.Uuid
+  actorGuideId String?   @map("actor_guide_id") @db.Uuid
+  actorRole    String?   @map("actor_role")
+  branchId     String?   @map("branch_id") @db.Uuid
+  action       String
+  resourceType String    @map("resource_type")
+  resourceId   String?   @map("resource_id")
+  diff         Json?
+  ipAddress    String?   @map("ip_address")
+  userAgent    String?   @map("user_agent")
+  createdAtUtc DateTime  @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  actorStaff AdminStaff? @relation(fields: [actorStaffId], references: [id], onDelete: SetNull)
+
+  @@index([createdAtUtc])
+  @@index([resourceType, resourceId])
+  @@index([actorStaffId])
+  @@map("audit_logs")
+}
+
+model PlatformSetting {
+  key              String   @id
+  valueJson        Json     @map("value_json")
+  updatedByStaffId String?  @map("updated_by_staff_id") @db.Uuid
+  updatedAtUtc     DateTime @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  @@map("platform_settings")
+}

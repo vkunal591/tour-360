@@ -1,0 +1,170 @@
+'use client';
+
+import React from 'react';
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldValues,
+  Path,
+  UseFormRegisterReturn,
+} from 'react-hook-form';
+import {
+  CurrencyCode,
+  toMajorUnitsString,
+  toMinorUnits,
+} from '@tour360/shared-contracts';
+import { useAppTranslation } from '@/lib/i18n';
+
+interface WrapperProps {
+  label: string;
+  error?: FieldError;
+  helperText?: string;
+  required?: boolean;
+  children: React.ReactNode;
+}
+
+export function FormFieldWrapper({
+  label,
+  error,
+  helperText,
+  required,
+  children,
+}: WrapperProps) {
+  const { t } = useAppTranslation();
+  const errorMessage = error?.message ? t(error.message) : undefined;
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-[11px] font-bold uppercase tracking-[0.04em] text-text-secondary">
+        {label}
+        {required && <span className="ml-1 text-danger">*</span>}
+      </label>
+      {children}
+      {errorMessage ? (
+        <p className="rounded-lg bg-danger-bg px-2.5 py-1.5 text-xs font-medium text-danger">{errorMessage}</p>
+      ) : helperText ? (
+        <p className="text-[11px] leading-relaxed text-text-muted">{helperText}</p>
+      ) : null}
+    </div>
+  );
+}
+
+interface TextInputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  registration: UseFormRegisterReturn;
+  error?: FieldError;
+  helperText?: string;
+}
+
+export function TextInputField({
+  label,
+  registration,
+  error,
+  helperText,
+  required,
+  className = '',
+  ...props
+}: TextInputFieldProps) {
+  return (
+    <FormFieldWrapper label={label} error={error} helperText={helperText} required={required}>
+      <input
+        {...registration}
+        {...props}
+        className={`w-full rounded-xl border bg-surface px-3.5 py-3 text-sm text-text-primary outline-none transition placeholder:text-text-muted focus:ring-4 focus:ring-primary/10 ${
+          error ? 'border-danger' : 'border-border focus:border-primary'
+        } ${className}`}
+      />
+    </FormFieldWrapper>
+  );
+}
+
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface SelectFieldProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+  label: string;
+  registration: UseFormRegisterReturn;
+  options: SelectOption[];
+  error?: FieldError;
+  helperText?: string;
+}
+
+export function SelectField({
+  label,
+  registration,
+  options,
+  error,
+  helperText,
+  required,
+  ...props
+}: SelectFieldProps) {
+  return (
+    <FormFieldWrapper label={label} error={error} helperText={helperText} required={required}>
+      <select
+        {...registration}
+        {...props}
+        className={`w-full rounded-xl border bg-surface px-3.5 py-3 text-sm text-text-primary outline-none transition focus:ring-4 focus:ring-primary/10 ${
+          error ? 'border-danger' : 'border-border focus:border-primary'
+        }`}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </FormFieldWrapper>
+  );
+}
+
+interface MoneyInputFieldProps<T extends FieldValues> {
+  control: Control<T>;
+  name: Path<T>;
+  label: string;
+  currency: CurrencyCode;
+  error?: FieldError;
+  required?: boolean;
+}
+
+export function MoneyInputField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  currency,
+  error,
+  required,
+}: MoneyInputFieldProps<T>) {
+  return (
+    <FormFieldWrapper
+      label={`${label} (${currency})`}
+      error={error}
+      required={required}
+      helperText="Stored safely as integer minor units"
+    >
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <input
+            type="text"
+            inputMode="decimal"
+            defaultValue={
+              typeof field.value === 'number' ? toMajorUnitsString(field.value, currency) : ''
+            }
+            onBlur={(e) => {
+              field.onChange(toMinorUnits(e.target.value, currency));
+              field.onBlur();
+            }}
+            placeholder="0.00"
+            className={`w-full rounded-xl border bg-surface px-3.5 py-2.5 font-mono text-sm text-text-primary outline-none transition focus:ring-2 focus:ring-primary/30 ${
+              error ? 'border-danger' : 'border-border focus:border-primary'
+            }`}
+          />
+        )}
+      />
+    </FormFieldWrapper>
+  );
+}

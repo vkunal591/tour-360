@@ -1,0 +1,58 @@
+model MediaAsset {
+  id                    String   @id @default(uuid()) @db.Uuid
+  ownerType             String   @map("owner_type")
+  ownerId               String   @map("owner_id") @db.Uuid
+  assetType             String   @map("asset_type")
+  stereoLayout          String   @default("mono") @map("stereo_layout")
+  storageKey            String   @unique @map("storage_key")
+  cdnUrl                String   @map("cdn_url")
+  hlsManifestUrl        String?  @map("hls_manifest_url")
+  durationSec           Int?     @map("duration_sec")
+  metadata              Json     @default("{}")
+  cameraConsentVerified Boolean  @default(false) @map("camera_consent_verified")
+  createdAtUtc          DateTime @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  @@index([ownerType, ownerId])
+  @@map("media_assets")
+}
+
+model Hotspot {
+  id             String   @id @default(uuid()) @db.Uuid
+  tourPackageId  String   @map("tour_package_id") @db.Uuid
+  mediaAssetId   String?  @map("media_asset_id") @db.Uuid
+  pitch          Float
+  yaw            Float
+  worldX         Float?   @map("world_x")
+  worldY         Float?   @map("world_y")
+  worldZ         Float?   @map("world_z")
+  timestampSec   Int?     @map("timestamp_sec")
+  title          String
+  description    String
+  linkedMediaUrl String?  @map("linked_media_url")
+  historicalFact String?  @map("historical_fact")
+  createdAtUtc   DateTime @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  tourPackage TourPackage @relation(fields: [tourPackageId], references: [id], onDelete: Cascade)
+
+  @@index([tourPackageId])
+  @@map("hotspots")
+}
+
+model StreamSession {
+  id                 String         @id @default(uuid()) @db.Uuid
+  tourSessionId      String         @unique @map("tour_session_id") @db.Uuid
+  streamTopology     StreamTopology @default(dual_stream) @map("stream_topology")
+  mediamtxStreamPath String         @map("mediamtx_stream_path")
+  streamPublishKey   String         @map("stream_publish_key")
+  hlsPlaybackUrl     String         @map("hls_playback_url")
+  livekitRoomName    String         @map("livekit_room_name")
+  recordingAssetId   String?        @map("recording_asset_id") @db.Uuid
+  startedAtUtc       DateTime?      @map("started_at_utc") @db.Timestamptz
+  endedAtUtc         DateTime?      @map("ended_at_utc") @db.Timestamptz
+  status             StreamStatus   @default(idle)
+  createdAtUtc       DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  tourSession TourSession @relation(fields: [tourSessionId], references: [id], onDelete: Cascade)
+
+  @@map("stream_sessions")
+}

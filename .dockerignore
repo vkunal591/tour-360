@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/.cache
+**/build
+**/npm-debug.log*
+**/.env*
+docs
+tour360-customer-mobile
+tour360-infrastructure
+*.docx

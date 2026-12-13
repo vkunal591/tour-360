@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1FAF3;
+  --bg-sidebar: #061309;
+  --bg-footer: #040B06;
+  --text-primary: #0A180E;
+  --text-secondary: #3B5242;
+  --text-muted: #5B7363;
+  --border-default: #D8EAD9;
+  --primary: #00B218;
+  --primary-hover: #009414;
+  --primary-soft: #E6FAEA;
+  --on-primary: #FFFFFF;
+  --sky-accent: #0EA5E9;
+  --accent: #08190D;
+  --on-accent: #FFFFFF;
+  --success: #059669;
+  --success-bg: #ECFDF5;
+  --warning: #D97706;
+  --warning-bg: #FFFBEB;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --info: #0EA5E9;
+  --info-bg: #E0F2FE;
+}
+
+.dark {
+  --bg-canvas: #060B08;
+  --bg-surface: #0B150E;
+  --bg-elevated: #122217;
+  --bg-sidebar: #040805;
+  --bg-footer: #030604;
+  --text-primary: #F1FAF3;
+  --text-secondary: #C2D9C9;
+  --text-muted: #809E8A;
+  --border-default: #1C3323;
+  --primary: #00B218;
+  --primary-hover: #1ED436;
+  --primary-soft: rgba(0, 178, 24, 0.16);
+  --on-primary: #FFFFFF;
+  --sky-accent: #38BDF8;
+  --accent: #F1FAF3;
+  --on-accent: #061309;
+  --success: #34D399;
+  --success-bg: rgba(16, 185, 129, 0.14);
+  --warning: #FBBF24;
+  --warning-bg: rgba(245, 158, 11, 0.14);
+  --danger: #F87171;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --info: #38BDF8;
+  --info-bg: rgba(56, 189, 248, 0.16);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+.spatial-glass,
+.sea-glass {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes destination-carousel-loop {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.destination-carousel-track {
+  animation-name: destination-carousel-loop;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.destination-carousel {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destination-carousel-track {
+    animation-play-state: paused !important;
+  }
+}

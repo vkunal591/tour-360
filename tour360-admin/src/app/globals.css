@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F4F7FB;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  --bg-sidebar: #0D1B34;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --border-default: #E5EAF2;
+  --primary: #1677FF;
+  --primary-hover: #0958D9;
+  --on-primary: #FFFFFF;
+  --accent: #6D28D9;
+  --on-accent: #FFFFFF;
+  --success: #16A34A;
+  --success-bg: #EAFBF0;
+  --warning: #D97706;
+  --warning-bg: #FFF7E6;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --info: #0284C7;
+  --info-bg: #EBF5FF;
+}
+
+.dark {
+  --bg-canvas: #0B1120;
+  --bg-surface: #111A2E;
+  --bg-elevated: #1A2640;
+  --bg-sidebar: #091224;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --border-default: #1E293B;
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --on-primary: #FFFFFF;
+  --accent: #8B5CF6;
+  --on-accent: #FFFFFF;
+  --success: #34D399;
+  --success-bg: rgba(16, 185, 129, 0.16);
+  --warning: #FBBF24;
+  --warning-bg: rgba(245, 158, 11, 0.16);
+  --danger: #F87171;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --info: #38BDF8;
+  --info-bg: rgba(59, 130, 246, 0.16);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+::selection {
+  background: rgba(22, 119, 255, 0.18);
+  color: var(--text-primary);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(22, 119, 255, 0.22);
+  outline-offset: 2px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Navigation groups are edited in the focused dialog; keep the legacy inline editor hidden. */
+.site-settings-main > section > div.overflow-hidden + div.rounded-3xl {
+  display: none;
+}

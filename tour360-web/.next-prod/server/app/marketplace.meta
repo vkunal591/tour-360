@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(public)/layout,_N_T_/(public)/marketplace/layout,_N_T_/(public)/marketplace/page,_N_T_/marketplace"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/b5910c6321908de31cc9573a0e7a746a3ebeaa7114ffc85844554cc5c788a5e0/$/marketplace",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(public)/marketplace/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,131 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: tour360-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tour360}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tour360_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-tour360_dev}
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-tour360} -d ${POSTGRES_DB:-tour360_dev}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: tour360-redis
+    restart: unless-stopped
+    ports:
+      - '6380:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Independent 360° / 2D ingestion & HLS service (NOT auto-connected to LiveKit)
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    container_name: tour360-mediamtx
+    restart: unless-stopped
+    ports:
+      - '1935:1935' # RTMP ingest
+      - '8888:8888' # HLS output
+      - '8890:8890/udp' # SRT ingest
+    volumes:
+      - ../streaming/mediamtx.yml:/mediamtx.yml:ro
+
+  # Independent WebRTC SFU for low-latency two-way voice & optional face-cam
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: tour360-livekit
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml --dev
+    ports:
+      - '7880:7880'
+      - '7881:7881'
+    volumes:
+      - ../streaming/livekit.yaml:/etc/livekit.yaml:ro
+
+  backend:
+    build:
+      context: ../..
+      dockerfile: tour360-backend/Dockerfile
+    container_name: tour360-backend
+    restart: unless-stopped
+    env_file:
+      - ../../tour360-backend/.env
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      DATABASE_URL: postgresql://tour360:tour360_dev_pass@postgres:5432/tour360_dev?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: local_only_access_secret_change_before_deployment
+      JWT_REFRESH_SECRET: local_only_refresh_secret_change_before_deployment
+      LIVEKIT_API_KEY: devkey
+      LIVEKIT_API_SECRET: local_only_livekit_secret
+      LIVEKIT_URL: ws://localhost:7880
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3001
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_BUCKET: ${R2_BUCKET:-tour360-media}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_PUBLIC_CDN_URL: ${R2_PUBLIC_CDN_URL:-}
+      ENABLE_SWAGGER: 'true'
+    ports:
+      - '4000:4000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/health/ready || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: ../..
+      dockerfile: tour360-web/Dockerfile
+    container_name: tour360-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - '3000:3000'
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: tour360-admin/Dockerfile
+    container_name: tour360-admin
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - '3001:3001'
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

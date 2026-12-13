@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(customer)/layout,_N_T_/(customer)/orders/layout,_N_T_/(customer)/orders/page,_N_T_/orders"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f987fc8598bc5ea2ac569728b0fdcbf9712eb9ef9d1c03f19cdb7bfffd11e150/$/orders",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(customer)/orders/page"
+    },
+    "isFallback": false
+  }
+}

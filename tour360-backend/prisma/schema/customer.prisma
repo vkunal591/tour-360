@@ -1,0 +1,27 @@
+model Customer {
+  id                String     @id @default(uuid()) @db.Uuid
+  email             String?    @unique
+  phone             String?    @unique
+  passwordHash      String?    @map("password_hash")
+  googleSub         String?    @unique @map("google_sub")
+  fullName          String     @map("full_name")
+  avatarUrl         String?    @map("avatar_url")
+  preferredLanguage String     @default("en") @map("preferred_language")
+  preferredCurrency String     @default("USD") @map("preferred_currency") @db.Char(3)
+  addressesJson     Json       @default("[]") @map("addresses_json")
+  status            UserStatus @default(active)
+  otpVerifiedAtUtc  DateTime?  @map("otp_verified_at_utc") @db.Timestamptz
+  createdAtUtc      DateTime   @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc      DateTime   @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  bookings       Booking[]
+  activityReqs   ActivityRequest[]
+  payments       Payment[]
+  notifications  Notification[]
+  cart           Cart?
+  orders         Order[]           @relation("CustomerOrders")
+  supportTickets SupportTicket[]   @relation("CustomerSupportTickets")
+  reviews        Review[]
+
+  @@map("customers")
+}

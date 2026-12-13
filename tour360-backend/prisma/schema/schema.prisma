@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserType {
+  customer
+  staff
+  guide
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+enum ScopeLevel {
+  global
+  country
+  state
+  city
+  branch
+}
+
+enum GeoNodeType {
+  country
+  state
+  city
+}
+
+enum OwnershipType {
+  company_owned
+  franchise
+}
+
+enum BranchStatus {
+  pending
+  approved
+  suspended
+  terminated
+}
+
+enum OwnershipOrigin {
+  head_office
+  company_branch
+}
+
+enum ApprovalStatus {
+  draft
+  pending_approval
+  approved
+  rejected
+  published
+}
+
+enum ExperienceType {
+  two_d_normal @map("2d_normal")
+  three_sixty  @map("360")
+  vr_webxr
+  historical_interactive
+}
+
+enum DeliveryMode {
+  live
+  pre_recorded
+  hybrid
+}
+
+enum GuideVerificationStatus {
+  pending
+  verified
+  rejected
+  suspended
+}
+
+enum TourSessionStatus {
+  scheduled
+  live
+  completed
+  cancelled
+}
+
+enum BookingStatus {
+  draft
+  pending_activity_quote
+  pending_policy_approval
+  awaiting_customer_confirm
+  awaiting_payment
+  payment_failed
+  confirmed
+  in_progress
+  completed
+  cancelled
+  refund_pending
+  refunded
+  no_show
+}
+
+enum ActivityFeasibilityStatus {
+  pending_branch
+  branch_quoted
+  branch_rejected
+  head_office_approved
+  head_office_rejected
+  customer_accepted
+  customer_declined
+}
+
+enum PaymentGateway {
+  razorpay
+  stripe
+}
+
+enum PaymentStatus {
+  created
+  authorized
+  captured
+  failed
+  refunded
+}
+
+enum RefundStatus {
+  requested
+  approved
+  processing
+  completed
+  rejected
+}
+
+enum SettlementStatus {
+  unsettled
+  eligible
+  scheduled
+  settled
+}
+
+enum PayoutStatus {
+  pending_approval
+  approved
+  paid
+  failed
+}
+
+enum OrderStatus {
+  awaiting_payment
+  confirmed
+  packing
+  shipped
+  delivered
+  cancelled
+  return_requested
+  refunded
+}
+
+enum TicketStatus {
+  open
+  in_progress
+  escalated
+  resolved
+  closed
+}
+
+enum TicketPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum DiscountType {
+  percent
+  fixed_minor
+}
+
+enum StreamTopology {
+  dual_stream
+  webrtc_only
+  bridged
+}
+
+enum StreamStatus {
+  idle
+  broadcasting
+  ended
+}

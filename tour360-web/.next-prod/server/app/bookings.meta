@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(customer)/layout,_N_T_/(customer)/bookings/layout,_N_T_/(customer)/bookings/page,_N_T_/bookings"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/4d092bcdb3f1e2f122f7d7f8dce83beaf8877f8f0d6770302598a56a5b8710c3/$/bookings",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(customer)/bookings/page"
+    },
+    "isFallback": false
+  }
+}

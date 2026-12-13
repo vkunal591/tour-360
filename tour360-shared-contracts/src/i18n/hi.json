@@ -1,0 +1,161 @@
+{
+  "common": {
+    "brandName": "Tour360",
+    "tagline": "बिना यात्रा किए दुनिया की सैर करें",
+    "loading": "लोड हो रहा है...",
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "submit": "सबमिट करें",
+    "searchPlaceholder": "गंतव्य, स्मारक या लाइव टूर खोजें...",
+    "theme": {
+      "label": "थीम",
+      "light": "लाइट",
+      "dark": "डार्क",
+      "system": "सिस्टम"
+    },
+    "language": "भाषा",
+    "currency": "मुद्रा",
+    "status": {
+      "draft": "ड्राफ्ट",
+      "pending_approval": "स्वीकृति लंबित",
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "published": "प्रकाशित",
+      "confirmed": "पुष्ट",
+      "cancelled": "रद्द"
+    }
+  },
+  "nav": {
+    "discover": "खोजें",
+    "explore": "एक्सप्लोर",
+    "destinations": "गंतव्य",
+    "tours": "वर्चुअल टूर",
+    "bookings": "मेरी बुकिंग",
+    "marketplace": "मार्केटप्लेस",
+    "orders": "ऑर्डर",
+    "profile": "प्रोफ़ाइल",
+    "adminPanel": "एडमिन पैनल",
+    "branchPanel": "ब्रांच पैनल"
+  },
+  "auth": {
+    "login": "साइन इन",
+    "register": "खाता बनाएँ",
+    "logout": "साइन आउट",
+    "continueWithGoogle": "Google से जारी रखें",
+    "phoneOtp": "फ़ोन OTP से साइन इन करें"
+  },
+  "discovery": {
+    "heroTitle": "360° और VR में विश्व धरोहर का लाइव अनुभव करें",
+    "heroSubtitle": "सत्यापित इतिहासकारों के साथ वर्चुअल टूर बुक करें और स्थानीय हस्तशिल्प घर मँगवाएँ।",
+    "trending": "लोकप्रिय गंतव्य",
+    "experiences": {
+      "2d_normal": "सामान्य 2D",
+      "360": "360° इंटरैक्टिव",
+      "vr_webxr": "WebXR VR",
+      "historical_interactive": "ऐतिहासिक 3D"
+    }
+  },
+  "vr": {
+    "enterVr": "VR मोड शुरू करें",
+    "exitVr": "VR बंद करें",
+    "openInHeadset": "VR हेडसेट ब्राउज़र में खोलें",
+    "androidFallbackNote": "Android पर 2D और 360° जायरोस्कोप टूर चलते हैं। WebXR के लिए VR हेडसेट ब्राउज़र जोड़ें।"
+  },
+  "admin": {
+    "title": "हेड ऑफिस एडमिन",
+    "rolesPermissions": "भूमिकाएँ और अनुमतियाँ",
+    "createRole": "नई भूमिका बनाएँ",
+    "approvalQueue": "ब्रांच सबमिशन स्वीकृतियाँ",
+    "modules": {
+      "rbacSettings": "RBAC और सिस्टम सेटिंग्स",
+      "customers": "ग्राहक",
+      "geoBranches": "क्षेत्र, ब्रांच और फ्रेंचाइज़ी",
+      "guidesSchedules": "गाइड और शेड्यूल",
+      "destinations": "गंतव्य",
+      "toursPackages": "टूर, पैकेज और मूल्य",
+      "bookingsSessions": "बुकिंग और लाइव सत्र",
+      "marketplaceOrders": "मार्केटप्लेस और ऑर्डर",
+      "financePayments": "वित्त और निपटान",
+      "operationsGrowth": "सपोर्ट, गुणवत्ता और मार्केटिंग"
+    }
+  },
+  "branch": {
+    "companyOwnedBanner": "कंपनी-स्वामित्व वाली ब्रांच: नए गंतव्य, पैकेज और उत्पाद ब्रांच एडमिनिस्ट्रेटर की स्वीकृति तक 'स्वीकृति लंबित' रहेंगे।",
+    "franchiseBanner": "फ्रेंचाइज़ी ब्रांच: आप केवल केंद्रीय रूप से प्रकाशित गंतव्य, पैकेज और उत्पाद संचालित कर सकते हैं।",
+    "mySubmissions": "मेरे सबमिशन"
+  },
+  "validation": {
+    "required": "यह फ़ील्ड आवश्यक है",
+    "emailInvalid": "मान्य ईमेल पता दर्ज करें",
+    "passwordMin": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए",
+    "nameMin": "नाम कम से कम 2 अक्षरों का होना चाहिए",
+    "phoneInvalid": "मान्य फ़ोन नंबर दर्ज करें",
+    "otpLength": "OTP 6 अंकों का होना चाहिए",
+    "selectAtLeastOne": "कम से कम एक विकल्प चुनें",
+    "summaryMin": "कृपया अधिक विस्तृत विवरण दर्ज करें",
+    "pricePositive": "मूल्य शून्य से अधिक होना चाहिए",
+    "slugFormat": "केवल छोटे अक्षर, अंक और अंडरस्कोर उपयोग करें",
+    "filmingConsentRequired": "फ़िल्मांकन अनुमति की पुष्टि आवश्यक है"
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "अमान्य ईमेल या पासवर्ड।",
+    "AUTH_TOKEN_EXPIRED": "सत्र समाप्त हो गया। कृपया पुनः साइन इन करें।",
+    "OTP_INVALID_OR_EXPIRED": "सत्यापन कोड अमान्य या समाप्त हो गया है।",
+    "FORBIDDEN_PERMISSION": "इस कार्य के लिए आपके पास अनुमति नहीं है।",
+    "FORBIDDEN_SCOPE": "यह रिकॉर्ड आपके निर्धारित क्षेत्र या ब्रांच से बाहर है।",
+    "FORBIDDEN_FRANCHISE_CREATION": "फ्रेंचाइज़ी गंतव्य, पैकेज या उत्पाद नहीं बना सकते।",
+    "SUBMISSION_PENDING_APPROVAL": "यह आइटम स्वीकृति के लिए लंबित है।",
+    "SUBMISSION_ALREADY_REVIEWED": "इस सबमिशन की समीक्षा पहले ही हो चुकी है।",
+    "INVALID_STATE_TRANSITION": "यह स्थिति परिवर्तन मान्य नहीं है।",
+    "SLOT_LOCK_CONFLICT": "यह स्लॉट अभी किसी अन्य ग्राहक द्वारा आरक्षित किया गया है।",
+    "CAPACITY_EXCEEDED": "अनुरोधित संख्या शेष क्षमता से अधिक है।",
+    "GUIDE_UNAVAILABLE": "चयनित गाइड इस समय उपलब्ध नहीं है।",
+    "PAYMENT_SIGNATURE_INVALID": "भुगतान सत्यापन विफल रहा।",
+    "REFUND_NOT_ELIGIBLE": "यह बुकिंग रिफंड अवधि से बाहर है।",
+    "OUT_OF_STOCK": "स्टॉक अपर्याप्त है।",
+    "BRANCH_FULFILMENT_UNAVAILABLE": "इस पते के लिए कोई डिलीवरी ब्रांच उपलब्ध नहीं है।",
+    "VALIDATION_FAILED": "कृपया फ़ॉर्म त्रुटियों को सुधारें।",
+    "NOT_FOUND": "अनुरोधित संसाधन नहीं मिला।",
+    "RATE_LIMITED": "बहुत अधिक अनुरोध। कृपया थोड़ी देर प्रतीक्षा करें।",
+    "NETWORK_OFFLINE": "इंटरनेट कनेक्शन उपलब्ध नहीं है।",
+    "SERVER_ERROR": "सर्वर त्रुटि। कृपया पुनः प्रयास करें।"
+  },
+  "toasts": {
+    "auth": {
+      "loginSuccess": "पुनः स्वागत है!",
+      "logoutSuccess": "सफलतापूर्वक साइन आउट हो गए।",
+      "otpSent": "सत्यापन OTP भेजा गया।"
+    },
+    "preferences": {
+      "saved": "प्राथमिकताएँ अपडेट हो गईं।"
+    },
+    "branch": {
+      "submissionCreatedPendingApproval": "समीक्षा के लिए भेजा गया — ब्रांच एडमिनिस्ट्रेटर की स्वीकृति तक स्थिति 'स्वीकृति लंबित' रहेगी।"
+    },
+    "admin": {
+      "submissionApproved": "सबमिशन स्वीकृत हो गया।",
+      "submissionRejected": "सबमिशन अस्वीकृत कर दिया गया।",
+      "submissionPublished": "ग्राहकों के लिए लाइव प्रकाशित किया गया।",
+      "roleCreated": "भूमिका सफलतापूर्वक बनाई गई।",
+      "roleUpdated": "भूमिका अपडेट हो गई।",
+      "permissionsUpdated": "भूमिका की अनुमतियाँ अपडेट हो गईं।",
+      "staffRolesUpdated": "स्टाफ़ भूमिकाएँ और क्षेत्र अपडेट हो गए।"
+    },
+    "booking": {
+      "slotLocked": "स्लॉट 15 मिनट के लिए होल्ड किया गया। भुगतान पूरा करें।",
+      "confirmed": "बुकिंग की पुष्टि हो गई!"
+    },
+    "payment": {
+      "failed": "भुगतान पूरा नहीं हो सका। कृपया पुनः प्रयास करें।"
+    },
+    "cart": {
+      "itemAdded": "कार्ट में जोड़ा गया।"
+    },
+    "vr": {
+      "handoffCodeReady": "VR हेडसेट पेयरिंग लिंक तैयार है।"
+    },
+    "network": {
+      "offline": "कनेक्शन टूट गया है।"
+    }
+  }
+}
