@@ -3,7 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { safeZodResolver } from '@/core/forms/safeZodResolver';
 import {
   AuthUser,
   ENDPOINTS,
@@ -66,7 +66,7 @@ export default function StaffLoginPage() {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: safeZodResolver(loginSchema),
   });
 
   const performLogin = async (values: LoginFormValues, redirectOverride?: string) => {

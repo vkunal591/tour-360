@@ -1,0 +1,131 @@
+enum OrderStatus {
+  awaiting_payment
+  confirmed
+  packing
+  shipped
+  delivered
+  cancelled
+  return_requested
+  refunded
+}
+
+model Product {
+  id                String          @id @default(uuid()) @db.Uuid
+  destinationId     String          @map("destination_id") @db.Uuid
+  sku               String          @unique
+  title             String
+  category          String
+  description       String
+  variantsJson      Json            @default("[]") @map("variants_json")
+  basePriceMinor    BigInt          @map("base_price_minor")
+  baseCurrency      String          @map("base_currency") @db.Char(3)
+  countryPricing    Json            @default("[]") @map("country_pricing")
+  weightGrams       Int             @map("weight_grams")
+  ownershipOrigin   OwnershipOrigin @default(head_office) @map("ownership_origin")
+  createdByBranchId String?         @map("created_by_branch_id") @db.Uuid
+  approvalStatus    ApprovalStatus  @default(pending_approval) @map("approval_status")
+  reviewedByStaffId String?         @map("reviewed_by_staff_id") @db.Uuid
+  approvedAtUtc     DateTime?       @map("approved_at_utc") @db.Timestamptz
+  rejectionReason   String?         @map("rejection_reason")
+  createdAtUtc      DateTime        @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc      DateTime        @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  destination     Destination       @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  createdByBranch Branch?           @relation("BranchCreatedProducts", fields: [createdByBranchId], references: [id], onDelete: SetNull)
+  reviewedByStaff AdminStaff?       @relation("ProductReviewer", fields: [reviewedByStaffId], references: [id], onDelete: SetNull)
+  branchInventory BranchInventory[]
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+
+  @@index([destinationId, approvalStatus])
+  @@index([createdByBranchId, approvalStatus])
+  @@map("products")
+}
+
+model BranchInventory {
+  id                  String   @id @default(uuid()) @db.Uuid
+  branchId            String   @map("branch_id") @db.Uuid
+  productId           String   @map("product_id") @db.Uuid
+  variantId           String   @default("default") @map("variant_id")
+  allocatedQty        Int      @default(0) @map("allocated_qty")
+  reservedQty         Int      @default(0) @map("reserved_qty")
+  availableQty        Int      @default(0) @map("available_qty")
+  fulfilmentCountries String[] @default([]) @map("fulfilment_countries")
+  updatedAtUtc        DateTime @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, productId, variantId])
+  @@index([productId, availableQty])
+  @@map("branch_inventory")
+}
+
+model Cart {
+  id           String     @id @default(uuid()) @db.Uuid
+  customerId   String     @unique @map("customer_id") @db.Uuid
+  updatedAtUtc DateTime   @updatedAt @map("updated_at_utc") @db.Timestamptz
+  items        CartItem[]
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("carts")
+}
+
+model CartItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  cartId       String   @map("cart_id") @db.Uuid
+  productId    String   @map("product_id") @db.Uuid
+  variantId    String   @default("default") @map("variant_id")
+  qty          Int
+  createdAtUtc DateTime @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId, variantId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                 String      @id @default(uuid()) @db.Uuid
+  orderCode          String      @unique @map("order_code")
+  customerId         String      @map("customer_id") @db.Uuid
+  fulfilmentBranchId String      @map("fulfilment_branch_id") @db.Uuid
+  shippingAddress    Json        @map("shipping_address")
+  pricingSnapshot    Json        @map("pricing_snapshot")
+  status             OrderStatus @default(awaiting_payment)
+  trackingNumber     String?     @map("tracking_number")
+  carrier            String?
+  returnReason       String?     @map("return_reason")
+  shippedAtUtc       DateTime?   @map("shipped_at_utc") @db.Timestamptz
+  deliveredAtUtc     DateTime?   @map("delivered_at_utc") @db.Timestamptz
+  createdAtUtc       DateTime    @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc       DateTime    @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  customer         Customer    @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  fulfilmentBranch Branch      @relation("OrderFulfilmentBranch", fields: [fulfilmentBranchId], references: [id], onDelete: Restrict)
+  items            OrderItem[]
+
+  @@index([customerId, createdAtUtc])
+  @@index([fulfilmentBranchId, status])
+  @@index([status, createdAtUtc])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String @id @default(uuid()) @db.Uuid
+  orderId        String @map("order_id") @db.Uuid
+  productId      String @map("product_id") @db.Uuid
+  variantId      String @default("default") @map("variant_id")
+  qty            Int
+  unitPriceMinor BigInt @map("unit_price_minor")
+  currency       String @db.Char(3)
+  itemSnapshot   Json   @map("item_snapshot")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("order_items")
+}

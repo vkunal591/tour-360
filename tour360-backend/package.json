@@ -8,6 +8,7 @@
     "dev": "nest start --watch",
     "start:dev": "nest start --watch",
     "typecheck": "tsc --noEmit",
+    "check:lines": "node scripts/check-line-limit.js",
     "test": "jest",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

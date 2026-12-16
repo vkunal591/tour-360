@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { safeZodResolver } from '@/core/forms/safeZodResolver';
 import { useQuery } from '@tanstack/react-query';
 import {
   BOOKING_TYPES,
@@ -89,7 +89,7 @@ function NewBookingContent() {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<BookingCreateValues>({
-    resolver: zodResolver(bookingCreateSchema),
+    resolver: safeZodResolver(bookingCreateSchema),
     defaultValues: {
       tourPackageId: preselectedPkg || '00000000-0000-0000-0000-000000000001',
       bookingType: (['public', 'private', 'family'].includes(preselectedMode)

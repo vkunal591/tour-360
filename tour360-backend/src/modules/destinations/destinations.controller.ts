@@ -1,33 +1,30 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '@tour360/shared-contracts';
+import { BaseController } from '../../core/base/base.controller';
 import {
   AuthenticatedPrincipal,
   CurrentUser,
   Public,
   RequirePermissions,
-} from '../../common/decorators/auth.decorators';
+} from '../../core/common/decorators/auth.decorators';
+import {
+  CreateHeadOfficeDestinationInput,
+  DestinationListQuery,
+  UpdateAdminDestinationInput,
+} from './destinations.model';
 import { DestinationsService } from './destinations.service';
 
 @ApiTags('destinations')
 @Controller()
-export class DestinationsController {
-  constructor(private readonly destinationsService: DestinationsService) {}
+export class DestinationsController extends BaseController {
+  constructor(private readonly destinationsService: DestinationsService) {
+    super();
+  }
 
   @Public()
   @Get('destinations')
-  listPublished(
-    @Query()
-    query: {
-      countryId?: string;
-      stateId?: string;
-      cityId?: string;
-      category?: string;
-      q?: string;
-      isTrending?: string;
-      isFeatured?: string;
-    },
-  ) {
+  listPublished(@Query() query: DestinationListQuery) {
     return this.destinationsService.listPublished(query);
   }
 
@@ -63,23 +60,7 @@ export class DestinationsController {
   @Post('admin/destinations')
   createAdminDestination(
     @CurrentUser() principal: AuthenticatedPrincipal,
-    @Body()
-    body: {
-      name: string;
-      countryId: string;
-      stateId: string;
-      cityId: string;
-      timezone: string;
-      categories: string[];
-      summary: string;
-      latitude?: number;
-      longitude?: number;
-      historyTimeline?: unknown[];
-      attractions?: string[];
-      publishImmediately?: boolean;
-      isTrending?: boolean;
-      isFeatured?: boolean;
-    },
+    @Body() body: CreateHeadOfficeDestinationInput,
   ) {
     return this.destinationsService.createHeadOfficeDestination(principal.userId, body);
   }
@@ -87,7 +68,10 @@ export class DestinationsController {
   @ApiBearerAuth()
   @RequirePermissions(PERMISSIONS.DESTINATION_UPDATE)
   @Patch('admin/destinations/:id')
-  updateAdminDestination(@Param('id') id: string, @Body() body: Record<string, unknown>) {
+  updateAdminDestination(
+    @Param('id') id: string,
+    @Body() body: UpdateAdminDestinationInput,
+  ) {
     return this.destinationsService.updateAdminDestination(id, body);
   }
 
@@ -113,11 +97,7 @@ export class DestinationsController {
     @Param('id') id: string,
     @Body() body: { proposedPatch: Record<string, unknown> },
   ) {
-    return this.destinationsService.proposeBranchChangeRequest(
-      principal,
-      id,
-      body.proposedPatch,
-    );
+    return this.destinationsService.proposeBranchChangeRequest(principal, id, body.proposedPatch);
   }
 
   @ApiBearerAuth()

@@ -1,0 +1,29 @@
+enum ApprovalEntityType {
+  destination
+  package
+  tour_package
+  product
+}
+
+model ApprovalLog {
+  id                 String             @id @default(uuid()) @db.Uuid
+  entityType         ApprovalEntityType @map("entity_type")
+  entityId           String             @map("entity_id") @db.Uuid
+  branchId           String             @map("branch_id") @db.Uuid
+  submittedByStaffId String             @map("submitted_by_staff_id") @db.Uuid
+  reviewerStaffId    String?            @map("reviewer_staff_id") @db.Uuid
+  reviewerRole       String?            @map("reviewer_role")
+  fromStatus         ApprovalStatus     @map("from_status")
+  toStatus           ApprovalStatus     @map("to_status")
+  decision           String
+  comment            String?
+  createdAtUtc       DateTime           @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  branch      Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  submittedBy AdminStaff  @relation("ApprovalSubmitter", fields: [submittedByStaffId], references: [id], onDelete: Restrict)
+  reviewer    AdminStaff? @relation("ApprovalReviewer", fields: [reviewerStaffId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAtUtc])
+  @@index([branchId, createdAtUtc])
+  @@map("approval_logs")
+}

@@ -1,0 +1,95 @@
+'use client';
+
+import React from 'react';
+import { WebIconName } from '../ui/AppIcon';
+import { FormDialog } from '../ui/FormDialog';
+import type { DialogSize } from '../ui/ResponsiveDialog';
+import {
+  ControlledInput,
+  ControlledSelect,
+  ControlledSelectOption,
+  ControlledTextarea,
+} from './ControlledFields';
+
+export interface DynamicFieldConfig<TForm> {
+  key: keyof TForm & string;
+  label: string;
+  type: 'text' | 'email' | 'password' | 'number' | 'textarea' | 'select';
+  section?: string;
+  placeholder?: string;
+  helperText?: string;
+  required?: boolean;
+  colSpan?: 1 | 2;
+  min?: number;
+  max?: number;
+  rows?: number;
+  className?: string;
+  options?: ControlledSelectOption[];
+  hidden?: (form: TForm) => boolean;
+}
+
+interface DynamicFormDialogProps<TForm> {
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  icon?: WebIconName;
+  size?: DialogSize;
+  form: TForm;
+  fields: DynamicFieldConfig<TForm>[];
+  columns?: 1 | 2;
+  submitLabel?: string;
+  pendingLabel?: string;
+  isPending?: boolean;
+  submitDisabled?: boolean;
+  onClose: () => void;
+  onChange: (next: TForm) => void;
+  onSubmit: () => void;
+  children?: React.ReactNode;
+}
+
+export function DynamicFormDialog<TForm>({
+  open, title, subtitle, icon, size = 'md', form, fields, columns = 2,
+  submitLabel, pendingLabel, isPending, submitDisabled,
+  onClose, onChange, onSubmit, children,
+}: DynamicFormDialogProps<TForm>) {
+  const visibleFields = fields.filter((f) => !f.hidden?.(form));
+
+  const setField = (field: DynamicFieldConfig<TForm>, raw: string) => {
+    const val = field.type === 'number' ? Number(raw) : raw;
+    onChange({ ...form, [field.key]: val });
+  };
+
+  return (
+    <FormDialog
+      open={open} onClose={onClose} title={title} subtitle={subtitle} icon={icon} size={size}
+      submitLabel={submitLabel} pendingLabel={pendingLabel}
+      isPending={isPending} submitDisabled={submitDisabled} onSubmit={onSubmit}
+    >
+      <div className={columns === 2 ? 'grid grid-cols-1 gap-4 sm:grid-cols-2' : 'space-y-4'}>
+        {visibleFields.map((f) => {
+          const val = String((form as Record<string, unknown>)[f.key] ?? '');
+          const spanClass = columns === 2 && f.colSpan === 2 ? 'sm:col-span-2' : '';
+          return (
+            <React.Fragment key={f.key}>
+              {f.section && (
+                <div className={columns === 2 ? 'border-b border-border pb-1 pt-1 sm:col-span-2' : 'border-b border-border pb-1 pt-1'}>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-primary">{f.section}</p>
+                </div>
+              )}
+              <div className={spanClass}>
+                {f.type === 'select' ? (
+                  <ControlledSelect label={f.label} value={val} options={f.options ?? []} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
+                ) : f.type === 'textarea' ? (
+                  <ControlledTextarea label={f.label} value={val} rows={f.rows} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
+                ) : (
+                  <ControlledInput type={f.type} label={f.label} value={val} min={f.min} max={f.max} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
+                )}
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+      {children}
+    </FormDialog>
+  );
+}

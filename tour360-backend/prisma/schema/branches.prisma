@@ -1,0 +1,88 @@
+enum OwnershipType {
+  company_owned
+  franchise
+}
+
+enum BranchStatus {
+  pending
+  approved
+  suspended
+  terminated
+}
+
+enum FranchiseRenewalStatus {
+  pending
+  active
+  expiring_soon
+  expired
+  suspended
+  terminated
+}
+
+model Branch {
+  id                 String        @id @default(uuid()) @db.Uuid
+  branchCode         String        @unique @map("branch_code")
+  name               String
+  ownershipType      OwnershipType @map("ownership_type")
+  countryId          String        @map("country_id") @db.Uuid
+  stateId            String        @map("state_id") @db.Uuid
+  cityId             String        @map("city_id") @db.Uuid
+  address            String
+  timezone           String
+  supportedLanguages String[]      @map("supported_languages")
+  status             BranchStatus  @default(pending)
+  managerStaffId     String?       @map("manager_staff_id") @db.Uuid
+  verificationDocs   Json          @default("[]") @map("verification_docs")
+  createdAtUtc       DateTime      @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc       DateTime      @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  country      GeoNode     @relation("BranchCountry", fields: [countryId], references: [id], onDelete: Restrict)
+  state        GeoNode     @relation("BranchState", fields: [stateId], references: [id], onDelete: Restrict)
+  city         GeoNode     @relation("BranchCity", fields: [cityId], references: [id], onDelete: Restrict)
+  managerStaff AdminStaff? @relation("BranchManager", fields: [managerStaffId], references: [id], onDelete: SetNull)
+
+  franchise           Franchise?
+  staffMembers        AdminStaff[]               @relation("BranchStaff")
+  guides              Guide[]
+  availabilities      Availability[]
+  tourSessions        TourSession[]
+  bookings            Booking[]
+  activityRequests    ActivityRequest[]
+  commissions         Commission[]
+  createdDestinations Destination[]              @relation("BranchCreatedDestinations")
+  createdPackages     TourPackage[]              @relation("BranchCreatedPackages")
+  createdProducts     Product[]                  @relation("BranchCreatedProducts")
+  operatingLinks      DestinationBranch[]
+  changeRequests      DestinationChangeRequest[]
+  approvalLogs        ApprovalLog[]
+  auditLogs           AuditLog[]
+  branchInventory     BranchInventory[]
+  fulfilmentOrders    Order[]                    @relation("OrderFulfilmentBranch")
+  supportTickets      SupportTicket[]
+
+  @@index([countryId, stateId, cityId, status])
+  @@map("branches")
+}
+
+model Franchise {
+  id                   String                 @id @default(uuid()) @db.Uuid
+  branchId             String                 @unique @map("branch_id") @db.Uuid
+  legalEntityName      String                 @map("legal_entity_name")
+  agreementDocKey      String?                @map("agreement_doc_key")
+  agreementStartAtUtc  DateTime               @map("agreement_start_at_utc") @db.Timestamptz
+  agreementEndAtUtc    DateTime               @map("agreement_end_at_utc") @db.Timestamptz
+  franchiseFeeMinor    BigInt                 @map("franchise_fee_minor")
+  securityDepositMinor BigInt                 @map("security_deposit_minor")
+  currency             String                 @db.Char(3)
+  platformShareBps     Int                    @map("platform_share_bps")
+  franchiseShareBps    Int                    @map("franchise_share_bps")
+  complianceScore      Int                    @default(100) @map("compliance_score")
+  violationsJson       Json                   @default("[]") @map("violations_json")
+  renewalStatus        FranchiseRenewalStatus @default(active) @map("renewal_status")
+  createdAtUtc         DateTime               @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@index([renewalStatus, agreementEndAtUtc])
+  @@map("franchises")
+}

@@ -6,14 +6,22 @@ import {
   RolePermissionsUpdateValues,
   StaffRoleAssignValues,
 } from '@tour360/shared-contracts';
-import { RequirePermissions } from '../../common/decorators/auth.decorators';
+import { BaseController } from '../../core/base/base.controller';
+import { RequirePermissions } from '../../core/common/decorators/auth.decorators';
 import { AdminRbacService } from './admin-rbac.service';
+import {
+  AccountStatus,
+  CreateAdminStaffInput,
+  UpdateAdminStaffInput,
+} from './rbac.model';
 
 @ApiTags('admin-rbac')
 @ApiBearerAuth()
 @Controller('admin')
-export class AdminRbacController {
-  constructor(private readonly rbacService: AdminRbacService) {}
+export class AdminRbacController extends BaseController {
+  constructor(private readonly rbacService: AdminRbacService) {
+    super();
+  }
 
   @RequirePermissions(PERMISSIONS.SETTINGS_MANAGE)
   @Get('permissions')
@@ -64,7 +72,7 @@ export class AdminRbacController {
   @Patch('customers/:id/status')
   updateCustomerStatus(
     @Param('id') id: string,
-    @Body() body: { status: 'active' | 'suspended' },
+    @Body() body: { status: AccountStatus },
   ) {
     return this.rbacService.updateCustomerStatus(id, body.status);
   }
@@ -83,16 +91,13 @@ export class AdminRbacController {
 
   @RequirePermissions(PERMISSIONS.EMPLOYEE_MANAGE)
   @Post('staff')
-  createAdminStaff(@Body() body: Parameters<AdminRbacService['createAdminStaff']>[0]) {
+  createAdminStaff(@Body() body: CreateAdminStaffInput) {
     return this.rbacService.createAdminStaff(body);
   }
 
   @RequirePermissions(PERMISSIONS.EMPLOYEE_MANAGE)
   @Patch('staff/:id')
-  updateAdminStaff(
-    @Param('id') id: string,
-    @Body() body: Parameters<AdminRbacService['updateAdminStaff']>[1],
-  ) {
+  updateAdminStaff(@Param('id') id: string, @Body() body: UpdateAdminStaffInput) {
     return this.rbacService.updateAdminStaff(id, body);
   }
 

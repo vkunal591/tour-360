@@ -1,0 +1,109 @@
+enum ExperienceType {
+  two_d_normal @map("2d_normal")
+  three_sixty  @map("360")
+  vr_webxr
+  historical_interactive
+}
+
+enum DeliveryMode {
+  live
+  pre_recorded
+  hybrid
+}
+
+enum PricingModel {
+  per_person
+  fixed_package
+  per_group
+}
+
+enum TourSessionStatus {
+  scheduled
+  live
+  completed
+  cancelled
+}
+
+enum SessionType {
+  live
+  live_public
+  pre_recorded
+  hybrid
+  public
+  group
+  family
+  private
+  one_to_one
+  corporate
+  custom
+}
+
+model TourPackage {
+  id                 String          @id @default(uuid()) @db.Uuid
+  destinationId      String          @map("destination_id") @db.Uuid
+  slug               String          @unique
+  title              String
+  experienceType     ExperienceType  @map("experience_type")
+  deliveryMode       DeliveryMode    @map("delivery_mode")
+  bookingModes       String[]        @map("booking_modes")
+  durationMinutes    Int             @map("duration_minutes")
+  minParticipants    Int             @default(1) @map("min_participants")
+  maxParticipants    Int             @default(20) @map("max_participants")
+  basePriceMinor     BigInt          @map("base_price_minor")
+  baseCurrency       String          @map("base_currency") @db.Char(3)
+  regionalPrices     Json            @default("[]") @map("regional_prices")
+  pricingModel       PricingModel    @default(per_person) @map("pricing_model")
+  inclusions         Json            @default("[]")
+  exclusions         Json            @default("[]")
+  cancellationPolicy Json            @default("{}") @map("cancellation_policy")
+  supportedLanguages String[]        @map("supported_languages")
+  requiresApproval   Boolean         @default(false) @map("requires_approval")
+  ownershipOrigin    OwnershipOrigin @default(head_office) @map("ownership_origin")
+  createdByBranchId  String?         @map("created_by_branch_id") @db.Uuid
+  approvalStatus     ApprovalStatus  @default(pending_approval) @map("approval_status")
+  reviewedByStaffId  String?         @map("reviewed_by_staff_id") @db.Uuid
+  approvedAtUtc      DateTime?       @map("approved_at_utc") @db.Timestamptz
+  rejectionReason    String?         @map("rejection_reason")
+  createdAtUtc       DateTime        @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc       DateTime        @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  destination     Destination   @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  createdByBranch Branch?       @relation("BranchCreatedPackages", fields: [createdByBranchId], references: [id], onDelete: SetNull)
+  reviewedByStaff AdminStaff?   @relation("PackageReviewer", fields: [reviewedByStaffId], references: [id], onDelete: SetNull)
+  tourSessions    TourSession[]
+  bookings        Booking[]
+  hotspots        Hotspot[]
+
+  @@index([destinationId, approvalStatus])
+  @@index([createdByBranchId, approvalStatus])
+  @@index([approvalStatus, experienceType])
+  @@map("tour_packages")
+}
+
+model TourSession {
+  id             String            @id @default(uuid()) @db.Uuid
+  tourPackageId  String            @map("tour_package_id") @db.Uuid
+  destinationId  String            @map("destination_id") @db.Uuid
+  branchId       String            @map("branch_id") @db.Uuid
+  guideId        String?           @map("guide_id") @db.Uuid
+  sessionType    SessionType       @map("session_type")
+  language       String
+  startAtUtc     DateTime          @map("start_at_utc") @db.Timestamptz
+  endAtUtc       DateTime          @map("end_at_utc") @db.Timestamptz
+  capacityTotal  Int               @map("capacity_total")
+  capacityBooked Int               @default(0) @map("capacity_booked")
+  status         TourSessionStatus @default(scheduled)
+  createdAtUtc   DateTime          @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  tourPackage   TourPackage    @relation(fields: [tourPackageId], references: [id], onDelete: Restrict)
+  destination   Destination    @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  guide         Guide?         @relation(fields: [guideId], references: [id], onDelete: SetNull)
+  bookings      Booking[]
+  streamSession StreamSession?
+
+  @@index([tourPackageId, startAtUtc, status])
+  @@index([guideId, startAtUtc])
+  @@index([branchId, startAtUtc])
+  @@map("tour_sessions")
+}

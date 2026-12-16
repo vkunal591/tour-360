@@ -1,30 +1,36 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { BookingCreateValues, PERMISSIONS } from '@tour360/shared-contracts';
+import { PERMISSIONS } from '@tour360/shared-contracts';
+import { BaseController } from '../../core/base/base.controller';
 import {
   AuthenticatedPrincipal,
   CurrentUser,
   RequirePermissions,
-} from '../../common/decorators/auth.decorators';
+} from '../../core/common/decorators/auth.decorators';
+import {
+  BranchQuoteActivityInput,
+  CreateBookingInput,
+  QuoteBookingInput,
+} from './bookings.model';
 import { BookingsService } from './bookings.service';
 
 @ApiTags('bookings')
 @ApiBearerAuth()
 @Controller()
-export class BookingsController {
-  constructor(private readonly bookingsService: BookingsService) {}
+export class BookingsController extends BaseController {
+  constructor(private readonly bookingsService: BookingsService) {
+    super();
+  }
 
   @Post('bookings/quote')
-  quote(
-    @Body() body: { tourPackageId: string; participantCount: number; couponCode?: string },
-  ) {
+  quote(@Body() body: QuoteBookingInput) {
     return this.bookingsService.quoteBooking(body);
   }
 
   @Post('bookings')
   create(
     @CurrentUser() principal: AuthenticatedPrincipal,
-    @Body() body: BookingCreateValues & { startAtUtc?: string },
+    @Body() body: CreateBookingInput,
   ) {
     return this.bookingsService.createBooking(principal, body);
   }
@@ -73,7 +79,7 @@ export class BookingsController {
   quoteActivity(
     @CurrentUser() principal: AuthenticatedPrincipal,
     @Param('id') id: string,
-    @Body() body: { feasible: boolean; extraChargeMinor?: number; branchNotes?: string },
+    @Body() body: BranchQuoteActivityInput,
   ) {
     return this.bookingsService.branchQuoteActivity(principal, id, body);
   }
@@ -104,10 +110,7 @@ export class BookingsController {
 
   @RequirePermissions(PERMISSIONS.BOOKING_UPDATE)
   @Patch('admin/bookings/:id/reassign-branch')
-  reassignBranch(
-    @Param('id') id: string,
-    @Body() body: { branchId: string },
-  ) {
+  reassignBranch(@Param('id') id: string, @Body() body: { branchId: string }) {
     return this.bookingsService.reassignBranch(id, body.branchId);
   }
 }

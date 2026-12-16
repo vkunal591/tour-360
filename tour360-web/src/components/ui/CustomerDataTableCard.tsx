@@ -2,6 +2,11 @@
 
 import React, { useEffect } from 'react';
 import { AppIcon } from './AppIcon';
+import { CustomerTablePagination } from './helpers/CustomerTablePagination';
+import {
+  CustomerFilterSelectConfig,
+  CustomerTableToolbar,
+} from './helpers/CustomerTableToolbar';
 
 export interface FilterTab {
   key: string;
@@ -28,6 +33,7 @@ interface CustomerDataTableCardProps {
   searchValue?: string;
   onSearchChange?: (val: string) => void;
   filters?: React.ReactNode;
+  filterConfigs?: CustomerFilterSelectConfig[];
   onReset?: () => void;
   totalItems?: number;
   page?: number;
@@ -42,27 +48,12 @@ interface CustomerDataTableCardProps {
 }
 
 export function CustomerDataTableCard({
-  title,
-  subtitle,
-  headerAction,
-  tabs,
-  activeTab,
-  onTabChange,
-  searchPlaceholder = 'Search...',
-  searchValue,
-  onSearchChange,
-  filters,
-  onReset,
-  totalItems,
-  page = 1,
-  pageSize = 10,
-  onPageChange,
-  onPageSizeChange,
-  isLoading = false,
-  emptyTitle = 'No matching records found',
+  title, subtitle, headerAction, tabs, activeTab, onTabChange,
+  searchPlaceholder = 'Search...', searchValue, onSearchChange, filters, filterConfigs,
+  onReset, totalItems, page = 1, pageSize = 10, onPageChange, onPageSizeChange,
+  isLoading = false, emptyTitle = 'No matching records found',
   emptyDescription = 'Adjust your active tab, search query, or filters.',
-  footerExtra,
-  children,
+  footerExtra, children,
 }: CustomerDataTableCardProps) {
   const safePageSize = Math.max(1, pageSize);
   const totalPages = totalItems !== undefined ? Math.max(1, Math.ceil(totalItems / safePageSize)) : 1;
@@ -76,6 +67,7 @@ export function CustomerDataTableCard({
 
   const startItem = totalItems ? (clampedPage - 1) * safePageSize + 1 : 0;
   const endItem = totalItems ? Math.min(clampedPage * safePageSize, totalItems) : 0;
+  const hasToolbar = Boolean(onSearchChange || filters || (filterConfigs && filterConfigs.length > 0) || onReset);
 
   return (
     <section className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
@@ -104,11 +96,7 @@ export function CustomerDataTableCard({
               >
                 <span>{tab.label}</span>
                 {tab.badgeCount !== undefined && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                      active ? 'bg-black/15 text-on-primary' : 'bg-elevated text-text-muted'
-                    }`}
-                  >
+                  <span className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${active ? 'bg-black/15 text-on-primary' : 'bg-elevated text-text-muted'}`}>
                     {tab.badgeCount}
                   </span>
                 )}
@@ -118,46 +106,16 @@ export function CustomerDataTableCard({
         </div>
       )}
 
-      {(onSearchChange || filters || onReset) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
-          {onSearchChange && (
-            <div className="relative min-w-[220px] flex-1 max-w-sm">
-              <AppIcon
-                name="search"
-                size={14}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-              />
-              <input
-                type="search"
-                value={searchValue ?? ''}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder={searchPlaceholder}
-                className="w-full rounded-xl border border-border bg-canvas/60 py-2 pl-9 pr-3 text-xs text-text-primary outline-none transition focus:border-primary"
-              />
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2">
-            {filters}
-            {onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas/60 px-3 py-2 text-xs font-semibold text-text-secondary transition hover:border-primary/40 hover:text-text-primary"
-              >
-                <AppIcon name="rotateCcw" size={13} />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
-        </div>
+      {hasToolbar && (
+        <CustomerTableToolbar
+          searchPlaceholder={searchPlaceholder} searchValue={searchValue} onSearchChange={onSearchChange}
+          filters={filters} filterConfigs={filterConfigs} onReset={onReset} onResetPage={() => onPageChange?.(1)}
+        />
       )}
 
       {isLoading ? (
         <div className="space-y-2.5 p-5">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-12 animate-pulse rounded-xl bg-elevated/60" />
-          ))}
+          {[1, 2, 3, 4].map((n) => <div key={n} className="h-12 animate-pulse rounded-xl bg-elevated/60" />)}
         </div>
       ) : totalItems === 0 ? (
         <div className="px-6 py-12 text-center">
@@ -172,61 +130,11 @@ export function CustomerDataTableCard({
       )}
 
       {(totalItems !== undefined || footerExtra) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-elevated/55 px-5 py-3 text-xs text-text-muted">
-          <div className="flex items-center gap-3">
-            {totalItems !== undefined && (
-              <span>
-                Showing <strong className="font-mono text-text-primary">{startItem}</strong>–
-                <strong className="font-mono text-text-primary">{endItem}</strong> of{' '}
-                <strong className="font-mono text-text-primary">{totalItems}</strong>
-              </span>
-            )}
-            {footerExtra}
-          </div>
-
-          {onPageChange && totalItems !== undefined && (
-            <div className="flex items-center gap-2">
-              {onPageSizeChange && (
-                <select
-                  aria-label="Rows per page"
-                  value={safePageSize}
-                  onChange={(e) => {
-                    onPageSizeChange(Number(e.target.value));
-                    onPageChange(1);
-                  }}
-                  className="rounded-lg border border-border bg-canvas/70 px-2 py-1 text-xs text-text-primary outline-none"
-                >
-                  {[5, 10, 25].map((sz) => (
-                    <option key={sz} value={sz}>
-                      {sz} / page
-                    </option>
-                  ))}
-                </select>
-              )}
-              <button
-                type="button"
-                disabled={clampedPage <= 1}
-                onClick={() => onPageChange(clampedPage - 1)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-canvas/60 text-text-primary transition hover:border-primary/40 disabled:opacity-40"
-                aria-label="Previous page"
-              >
-                <AppIcon name="chevronLeft" size={14} />
-              </button>
-              <span className="px-1 font-mono font-semibold text-text-primary">
-                {clampedPage}/{totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={clampedPage >= totalPages}
-                onClick={() => onPageChange(clampedPage + 1)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-canvas/60 text-text-primary transition hover:border-primary/40 disabled:opacity-40"
-                aria-label="Next page"
-              >
-                <AppIcon name="chevronRight" size={14} />
-              </button>
-            </div>
-          )}
-        </div>
+        <CustomerTablePagination
+          totalItems={totalItems} startItem={startItem} endItem={endItem}
+          pageSize={safePageSize} clampedPage={clampedPage} totalPages={totalPages}
+          onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} footerExtra={footerExtra}
+        />
       )}
     </section>
   );

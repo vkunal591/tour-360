@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { AppButton } from './AppButton';
+import { AppIcon } from './AppIcon';
 import { ResponsiveDialog } from './ResponsiveDialog';
 
 interface ConfirmDialogProps {
@@ -37,12 +39,12 @@ export function ConfirmDialog({
     onClose();
   };
 
-  const confirmClasses =
+  const haloClasses =
     variant === 'danger'
-      ? 'bg-danger text-white hover:opacity-90'
+      ? 'bg-danger-bg text-danger ring-danger/20'
       : variant === 'warning'
-        ? 'bg-warning text-white hover:opacity-90'
-        : 'bg-primary text-primary-foreground hover:bg-primary-hover';
+        ? 'bg-warning-bg text-warning ring-warning/20'
+        : 'bg-primary/10 text-primary ring-primary/20';
 
   return (
     <ResponsiveDialog
@@ -52,40 +54,45 @@ export function ConfirmDialog({
       size="sm"
       footer={
         <>
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={handleClose}
-            className="rounded-lg border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-elevated disabled:opacity-50"
-          >
+          <AppButton variant="secondary" disabled={isPending} onClick={handleClose}>
             Cancel
-          </button>
-          <button
-            type="button"
-            disabled={isPending || (requireNote && note.trim().length < 3)}
+          </AppButton>
+          <AppButton
+            variant={variant}
+            loading={isPending}
+            loadingLabel="Processing..."
+            disabled={requireNote && note.trim().length < 3}
             onClick={() => {
               const trimmed = note.trim();
               setNote('');
               onConfirm(trimmed || undefined);
             }}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold transition disabled:opacity-50 ${confirmClasses}`}
           >
-            {isPending ? 'Processing...' : confirmLabel}
-          </button>
+            {confirmLabel}
+          </AppButton>
         </>
       }
     >
-      <div className="space-y-3 text-xs">
-        <p className="leading-relaxed text-text-secondary">{description}</p>
+      <div className="space-y-4">
+        <div className="flex items-start gap-3.5 rounded-2xl border border-border bg-subtle/60 p-4">
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${haloClasses}`}>
+            <AppIcon name={variant === 'primary' ? 'check' : 'shieldAlert'} size={18} />
+          </div>
+          <p className="text-[13px] leading-relaxed text-text-secondary">{description}</p>
+        </div>
+
         {requireNote && (
-          <div>
-            <label className="font-semibold text-text-secondary">{noteLabel}</label>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-text-secondary">{noteLabel}</label>
+              <span className="text-[11px] text-text-muted">{note.trim().length}/3 min chars</span>
+            </div>
             <textarea
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={notePlaceholder}
-              className="mt-1.5 w-full rounded-lg border border-border bg-canvas/50 px-3 py-2 text-sm text-text-primary outline-none focus:border-primary"
+              className="w-full rounded-xl border border-border bg-subtle px-3.5 py-2.5 text-sm text-text-primary outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10"
             />
           </div>
         )}

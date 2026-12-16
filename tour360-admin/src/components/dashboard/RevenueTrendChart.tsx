@@ -68,8 +68,8 @@ export function RevenueTrendChart({
         <svg viewBox={`0 0 ${width} ${height}`} className="h-44 w-full overflow-visible">
           <defs>
             <linearGradient id="tour360AreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1677FF" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#1677FF" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -103,7 +103,7 @@ export function RevenueTrendChart({
             <path
               d={linePath}
               fill="none"
-              stroke="#1677FF"
+              stroke="var(--primary)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -117,7 +117,7 @@ export function RevenueTrendChart({
                 cy={pt.y}
                 r={hoverIdx === idx ? 5 : 3.5}
                 fill="#FFFFFF"
-                stroke="#1677FF"
+                stroke="var(--primary)"
                 strokeWidth="2"
                 className="cursor-pointer"
                 onMouseEnter={() => setHoverIdx(idx)}

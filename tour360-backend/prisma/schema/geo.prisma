@@ -1,0 +1,36 @@
+enum GeoNodeType {
+  country
+  state
+  city
+}
+
+model GeoNode {
+  id              String      @id @default(uuid()) @db.Uuid
+  nodeType        GeoNodeType @map("node_type")
+  name            String
+  isoCode         String?     @map("iso_code") @db.VarChar(16)
+  parentId        String?     @map("parent_id") @db.Uuid
+  defaultTimezone String      @default("UTC") @map("default_timezone")
+  defaultCurrency String      @default("USD") @map("default_currency") @db.Char(3)
+  isServiceActive Boolean     @default(true) @map("is_service_active")
+  createdAtUtc    DateTime    @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  parent   GeoNode?  @relation("GeoHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children GeoNode[] @relation("GeoHierarchy")
+
+  countryBranches Branch[] @relation("BranchCountry")
+  stateBranches   Branch[] @relation("BranchState")
+  cityBranches    Branch[] @relation("BranchCity")
+
+  countryDestinations Destination[] @relation("DestinationCountry")
+  stateDestinations   Destination[] @relation("DestinationState")
+  cityDestinations    Destination[] @relation("DestinationCity")
+
+  countryStaff AdminStaff[] @relation("StaffCountry")
+  stateStaff   AdminStaff[] @relation("StaffState")
+  cityStaff    AdminStaff[] @relation("StaffCity")
+
+  @@index([nodeType, parentId])
+  @@index([isoCode])
+  @@map("geo_nodes")
+}

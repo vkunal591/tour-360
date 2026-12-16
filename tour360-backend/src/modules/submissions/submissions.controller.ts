@@ -6,19 +6,23 @@ import {
   ProductSubmissionValues,
   TourPackageSubmissionValues,
 } from '@tour360/shared-contracts';
+import { BaseController } from '../../core/base/base.controller';
 import {
   AuthenticatedPrincipal,
   CurrentUser,
   RequireBranchOwnership,
   RequirePermissions,
-} from '../../common/decorators/auth.decorators';
-import { SubmissionEntityKind, SubmissionsService } from './submissions.service';
+} from '../../core/common/decorators/auth.decorators';
+import { SubmissionEntityKind } from './submissions.model';
+import { SubmissionsService } from './submissions.service';
 
 @ApiTags('submissions-approvals')
 @ApiBearerAuth()
 @Controller()
-export class SubmissionsController {
-  constructor(private readonly submissionsService: SubmissionsService) {}
+export class SubmissionsController extends BaseController {
+  constructor(private readonly submissionsService: SubmissionsService) {
+    super();
+  }
 
   @RequirePermissions(PERMISSIONS.PACKAGE_SUBMIT)
   @RequireBranchOwnership('company_owned')
@@ -95,17 +99,5 @@ export class SubmissionsController {
     @Body() body: { comment?: string },
   ) {
     return this.submissionsService.transitionSubmission(type, id, 'publish', principal, body.comment);
-  }
-
-  @RequirePermissions(PERMISSIONS.DESTINATION_REVIEW)
-  @Get('admin/approval-logs')
-  listApprovalLogs() {
-    return this.submissionsService.listApprovalLogs();
-  }
-
-  @RequirePermissions(PERMISSIONS.AUDIT_READ)
-  @Get('admin/audit-logs')
-  listAuditLogs() {
-    return this.submissionsService.listAuditLogs();
   }
 }

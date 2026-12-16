@@ -2,18 +2,26 @@ import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { GuideVerificationStatus } from '@prisma/client';
 import { PERMISSIONS } from '@tour360/shared-contracts';
+import { BaseController } from '../../core/base/base.controller';
 import {
   AuthenticatedPrincipal,
   CurrentUser,
   Public,
   RequirePermissions,
-} from '../../common/decorators/auth.decorators';
+} from '../../core/common/decorators/auth.decorators';
+import {
+  CreateAdminGuideInput,
+  SubmitGuideCandidateInput,
+  UpsertAvailabilityInput,
+} from './guides.model';
 import { GuidesService } from './guides.service';
 
 @ApiTags('guides')
 @Controller()
-export class GuidesController {
-  constructor(private readonly guidesService: GuidesService) {}
+export class GuidesController extends BaseController {
+  constructor(private readonly guidesService: GuidesService) {
+    super();
+  }
 
   @Public()
   @Get('destinations/:id/guides')
@@ -33,17 +41,7 @@ export class GuidesController {
   @Post('branch/guides')
   submitCandidate(
     @CurrentUser() principal: AuthenticatedPrincipal,
-    @Body()
-    body: {
-      fullName: string;
-      email: string;
-      phone?: string;
-      category: string;
-      languages: string[];
-      specialisations: string[];
-      yearsExperience: number;
-      certificates?: unknown[];
-    },
+    @Body() body: SubmitGuideCandidateInput,
   ) {
     return this.guidesService.submitGuideCandidateFromBranch(principal, body);
   }
@@ -53,15 +51,7 @@ export class GuidesController {
   @Post('branch/availability')
   setAvailability(
     @CurrentUser() principal: AuthenticatedPrincipal,
-    @Body()
-    body: {
-      guideId: string;
-      dayOfWeek?: number;
-      specificDate?: string;
-      windows: Array<{ startLocal: string; endLocal: string }>;
-      timezone: string;
-      isBlocked?: boolean;
-    },
+    @Body() body: UpsertAvailabilityInput,
   ) {
     return this.guidesService.upsertBranchAvailability(principal, body);
   }
@@ -76,7 +66,7 @@ export class GuidesController {
   @ApiBearerAuth()
   @RequirePermissions(PERMISSIONS.GUIDE_VERIFY)
   @Post('admin/guides')
-  createAdminGuide(@Body() body: Parameters<GuidesService['createGuideFromAdmin']>[0]) {
+  createAdminGuide(@Body() body: CreateAdminGuideInput) {
     return this.guidesService.createGuideFromAdmin(body);
   }
 

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { safeZodResolver } from '@/core/forms/safeZodResolver';
 import {
   AuthUser,
   ENDPOINTS,
@@ -43,9 +43,9 @@ export default function LoginPage() {
     if (siteConfig?.features.customerAccounts === false) setAuthTab('login');
   }, [siteConfig?.features.customerAccounts]);
 
-  const loginForm = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
+  const loginForm = useForm<LoginFormValues>({ resolver: safeZodResolver(loginSchema) });
   const registerForm = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: safeZodResolver(registerSchema),
     defaultValues: { preferredLanguage: 'en', preferredCurrency: 'USD' },
   });
 

@@ -1,14 +1,18 @@
 import { Body, Controller, Post, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import type { LoginFormValues, RegisterFormValues } from '@tour360/shared-contracts';
-import { Public } from '../../common/decorators/auth.decorators';
+import type { RegisterFormValues } from '@tour360/shared-contracts';
+import { BaseController } from '../../core/base/base.controller';
+import { Public } from '../../core/common/decorators/auth.decorators';
+import { AuthPortal, LoginInput } from './auth.model';
 import { AuthService } from './auth.service';
 
 @ApiTags('auth')
 @Controller('auth')
-export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+export class AuthController extends BaseController {
+  constructor(private readonly authService: AuthService) {
+    super();
+  }
 
   private cookieNameForPortal(portal?: string) {
     return portal === 'admin' || portal === 'guide'
@@ -18,16 +22,13 @@ export class AuthController {
 
   @Public()
   @Post('register')
-  async register(@Body() body: RegisterFormValues) {
+  register(@Body() body: RegisterFormValues) {
     return this.authService.registerCustomer(body);
   }
 
   @Public()
   @Post('login')
-  async login(
-    @Body() body: LoginFormValues & { portal?: 'web' | 'admin' | 'guide' },
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async login(@Body() body: LoginInput, @Res({ passthrough: true }) res: Response) {
     const result = await this.authService.login(body);
     const cookieName = this.cookieNameForPortal(body.portal);
     res.cookie(cookieName, result.refreshToken, {
@@ -42,7 +43,7 @@ export class AuthController {
   @Public()
   @Post('refresh-token')
   async refresh(
-    @Body() body: { refreshToken?: string; portal?: 'web' | 'admin' | 'guide' },
+    @Body() body: { refreshToken?: string; portal?: AuthPortal },
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -60,7 +61,7 @@ export class AuthController {
 
   @Public()
   @Post('logout')
-  async logout(
+  logout(
     @Body() body: { refreshToken?: string; portal?: 'web' | 'admin' },
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,

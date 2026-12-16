@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { ToastVariant } from '@tour360/shared-contracts';
 
-export interface ToastItem {
+interface ToastItem {
   id: string;
   variant: ToastVariant;
   message: string;

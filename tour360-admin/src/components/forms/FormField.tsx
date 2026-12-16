@@ -24,7 +24,7 @@ interface WrapperProps {
   children: React.ReactNode;
 }
 
-export function FormFieldWrapper({
+function FormFieldWrapper({
   label,
   error,
   helperText,
@@ -71,7 +71,7 @@ export function TextInputField({
       <input
         {...registration}
         {...props}
-        className={`w-full rounded-xl border bg-surface px-3.5 py-3 text-sm text-text-primary outline-none transition placeholder:text-text-muted focus:ring-4 focus:ring-primary/10 ${
+        className={`w-full rounded-xl border bg-subtle px-3.5 py-2.5 text-[13px] text-text-primary outline-none transition placeholder:text-text-muted focus:bg-surface focus:ring-4 focus:ring-primary/10 ${
           error ? 'border-danger' : 'border-border focus:border-primary'
         } ${className}`}
       />
@@ -106,7 +106,7 @@ export function SelectField({
       <select
         {...registration}
         {...props}
-        className={`w-full rounded-xl border bg-surface px-3.5 py-3 text-sm text-text-primary outline-none transition focus:ring-4 focus:ring-primary/10 ${
+        className={`w-full rounded-xl border bg-surface px-3.5 py-2.5 text-[13px] text-text-primary outline-none transition focus:ring-4 focus:ring-primary/10 ${
           error ? 'border-danger' : 'border-border focus:border-primary'
         }`}
       >
@@ -159,7 +159,7 @@ export function MoneyInputField<T extends FieldValues>({
               field.onBlur();
             }}
             placeholder="0.00"
-            className={`w-full rounded-xl border bg-surface px-3.5 py-2.5 font-mono text-sm text-text-primary outline-none transition focus:ring-2 focus:ring-primary/30 ${
+            className={`w-full rounded-xl border bg-subtle px-3.5 py-2.5 font-mono text-[13px] text-text-primary outline-none transition focus:bg-surface focus:ring-4 focus:ring-primary/10 ${
               error ? 'border-danger' : 'border-border focus:border-primary'
             }`}
           />

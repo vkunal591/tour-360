@@ -3,7 +3,7 @@ import {
   DEFAULT_PUBLIC_SITE_CONFIG,
   publicSiteConfigSchema,
 } from '@tour360/shared-contracts';
-import { getSiteConfig } from '../src/common/site-capabilities';
+import { getSiteConfig } from '../src/core/common/utils/site-capabilities';
 import { BookingsService } from '../src/modules/bookings/bookings.service';
 import { MarketplaceService } from '../src/modules/marketplace/marketplace.service';
 import { OperationsService } from '../src/modules/operations/operations.service';

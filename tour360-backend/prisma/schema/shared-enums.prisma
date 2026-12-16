@@ -1,0 +1,36 @@
+enum UserType {
+  customer
+  staff
+  guide
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+enum ScopeLevel {
+  global
+  country
+  state
+  city
+  branch
+}
+
+enum OwnershipOrigin {
+  head_office
+  company_branch
+}
+
+enum ApprovalStatus {
+  draft
+  pending_approval
+  approved
+  rejected
+  published
+}
+
+enum PaymentReferenceType {
+  booking
+  order
+}

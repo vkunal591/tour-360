@@ -1,20 +1,28 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { OwnershipType } from '@prisma/client';
 import { DestinationSubmissionValues, PERMISSIONS } from '@tour360/shared-contracts';
+import { BaseController } from '../../core/base/base.controller';
 import {
   AuthenticatedPrincipal,
   CurrentUser,
   RequireBranchOwnership,
   RequirePermissions,
-} from '../../common/decorators/auth.decorators';
+} from '../../core/common/decorators/auth.decorators';
+import {
+  CreateBranchEmployeeInput,
+  CreateBranchInput,
+  CreateFranchiseInput,
+  UpdateBranchEmployeeInput,
+} from './branches.model';
 import { BranchesService } from './branches.service';
 
 @ApiTags('branches')
 @ApiBearerAuth()
 @Controller()
-export class BranchesController {
-  constructor(private readonly branchesService: BranchesService) {}
+export class BranchesController extends BaseController {
+  constructor(private readonly branchesService: BranchesService) {
+    super();
+  }
 
   @RequirePermissions(PERMISSIONS.BRANCH_READ)
   @Get('admin/branches')
@@ -24,20 +32,7 @@ export class BranchesController {
 
   @RequirePermissions(PERMISSIONS.BRANCH_CREATE)
   @Post('admin/branches')
-  createBranch(
-    @Body()
-    body: {
-      branchCode: string;
-      name: string;
-      ownershipType: OwnershipType;
-      countryId: string;
-      stateId: string;
-      cityId: string;
-      address: string;
-      timezone: string;
-      supportedLanguages?: string[];
-    },
-  ) {
+  createBranch(@Body() body: CreateBranchInput) {
     return this.branchesService.createBranch(body);
   }
 
@@ -55,21 +50,7 @@ export class BranchesController {
 
   @RequirePermissions(PERMISSIONS.FRANCHISE_APPROVE)
   @Post('admin/franchises')
-  createFranchise(
-    @Body()
-    body: {
-      branchId: string;
-      legalEntityName: string;
-      agreementDocKey?: string;
-      agreementStartAtUtc?: string;
-      agreementEndAtUtc?: string;
-      franchiseFeeMinor?: number;
-      securityDepositMinor?: number;
-      currency?: string;
-      platformShareBps?: number;
-      franchiseShareBps?: number;
-    },
-  ) {
+  createFranchise(@Body() body: CreateFranchiseInput) {
     return this.branchesService.createFranchise(body);
   }
 
@@ -101,7 +82,7 @@ export class BranchesController {
   @Post('branch/employees')
   createBranchEmployee(
     @CurrentUser() principal: AuthenticatedPrincipal,
-    @Body() body: { fullName: string; email: string; phone?: string; password?: string },
+    @Body() body: CreateBranchEmployeeInput,
   ) {
     return this.branchesService.createBranchEmployee(principal, body);
   }
@@ -111,7 +92,7 @@ export class BranchesController {
   updateBranchEmployee(
     @CurrentUser() principal: AuthenticatedPrincipal,
     @Param('id') id: string,
-    @Body() body: { fullName?: string; phone?: string | null; status?: 'active' | 'suspended' },
+    @Body() body: UpdateBranchEmployeeInput,
   ) {
     return this.branchesService.updateBranchEmployee(principal, id, body);
   }

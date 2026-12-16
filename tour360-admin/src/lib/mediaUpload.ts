@@ -3,7 +3,7 @@
 import { ENDPOINTS } from '@tour360/shared-contracts';
 import { apiClient } from '@/lib/api';
 
-export type MediaUploadAssetType = 'image' | 'video_2d' | 'video_360' | 'model_3d' | 'document';
+type MediaUploadAssetType = 'image' | 'video_2d' | 'video_360' | 'model_3d' | 'document';
 
 export const PUBLIC_SITE_HERO_MEDIA_OWNER_ID = '00000000-0000-4000-8000-000000000001';
 export const WHY_TOUR360_MEDIA_OWNER_ID = '00000000-0000-4000-8000-000000000002';

@@ -1,0 +1,42 @@
+enum MediaOwnerType {
+  destination
+  tour_package
+  product
+  site_hero
+  site_why_tour360
+}
+
+enum MediaAssetType {
+  image
+  video_2d
+  video_360
+  model_3d
+  document
+}
+
+enum StereoLayout {
+  mono
+  top_bottom
+  side_by_side
+}
+
+model MediaAsset {
+  id                    String         @id @default(uuid()) @db.Uuid
+  ownerType             MediaOwnerType @map("owner_type")
+  ownerId               String         @map("owner_id") @db.Uuid
+  assetType             MediaAssetType @map("asset_type")
+  stereoLayout          StereoLayout   @default(mono) @map("stereo_layout")
+  storageKey            String         @unique @map("storage_key")
+  cdnUrl                String         @map("cdn_url")
+  hlsManifestUrl        String?        @map("hls_manifest_url")
+  durationSec           Int?           @map("duration_sec")
+  metadata              Json           @default("{}")
+  cameraConsentVerified Boolean        @default(false) @map("camera_consent_verified")
+  createdAtUtc          DateTime       @default(now()) @map("created_at_utc") @db.Timestamptz
+
+  hotspots        Hotspot[]
+  recordedStreams StreamSession[]
+
+  @@index([ownerType, ownerId])
+  @@map("media_assets")
+}

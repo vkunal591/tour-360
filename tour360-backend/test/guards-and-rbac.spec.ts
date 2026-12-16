@@ -1,8 +1,8 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ERROR_CODES, PERMISSIONS } from '@tour360/shared-contracts';
-import { OwnershipTypeGuard } from '../src/common/guards/ownership-type.guard';
-import { PermissionsGuard } from '../src/common/guards/permissions.guard';
+import { OwnershipTypeGuard } from '../src/core/common/guards/ownership-type.guard';
+import { PermissionsGuard } from '../src/core/common/guards/permissions.guard';
 import { AdminRbacService } from '../src/modules/rbac/admin-rbac.service';
 
 function makeContext(user: unknown): ExecutionContext {

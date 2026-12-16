@@ -5,8 +5,8 @@ model Role {
   description String?
   scopeLevel  ScopeLevel @default(branch) @map("scope_level")
   isSystem    Boolean    @default(false) @map("is_system")
-  createdAt   DateTime   @default(now()) @map("created_at_utc") @db.Timestamptz
-  updatedAt   DateTime   @updatedAt @map("updated_at_utc") @db.Timestamptz
+  createdAtUtc DateTime   @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc DateTime   @updatedAt @map("updated_at_utc") @db.Timestamptz
 
   rolePermissions RolePermission[]
   staffRoles      StaffRole[]
@@ -19,7 +19,7 @@ model Permission {
   key         String   @unique
   module      String
   description String?
-  createdAt   DateTime @default(now()) @map("created_at_utc") @db.Timestamptz
+  createdAtUtc DateTime @default(now()) @map("created_at_utc") @db.Timestamptz
 
   rolePermissions RolePermission[]
 

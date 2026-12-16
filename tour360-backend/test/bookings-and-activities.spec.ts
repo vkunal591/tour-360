@@ -30,7 +30,7 @@ describe('Sprint 5 Bookings Engine, Locks & Custom Activities', () => {
   it('createBooking throws CAPACITY_EXCEEDED under FOR UPDATE row lock when session is full', async () => {
     const mockTx: any = {
       $queryRaw: jest.fn().mockResolvedValue([
-        { id: '11111111-1111-1111-1111-111111111111', capacity_total: 10, capacity_booked: 9 },
+        { id: '11111111-1111-4111-8111-111111111111', capacity_total: 10, capacity_booked: 9 },
       ]),
     };
 
@@ -38,9 +38,9 @@ describe('Sprint 5 Bookings Engine, Locks & Custom Activities', () => {
       platformSetting: { findUnique: jest.fn().mockResolvedValue(null) },
       tourPackage: {
         findUnique: jest.fn().mockResolvedValue({
-          id: '22222222-2222-2222-2222-222222222222',
-          destinationId: '33333333-3333-3333-3333-333333333333',
-          createdByBranchId: '44444444-4444-4444-4444-444444444444',
+          id: '22222222-2222-4222-8222-222222222222',
+          destinationId: '33333333-3333-4333-8333-333333333333',
+          createdByBranchId: '44444444-4444-4444-8444-444444444444',
           title: 'Taj 360',
           experienceType: '360',
           durationMinutes: 60,
@@ -56,7 +56,7 @@ describe('Sprint 5 Bookings Engine, Locks & Custom Activities', () => {
       },
       branch: {
         findUnique: jest.fn().mockResolvedValue({
-          id: '44444444-4444-4444-4444-444444444444',
+          id: '44444444-4444-4444-8444-444444444444',
           status: 'approved',
         }),
       },
@@ -68,8 +68,8 @@ describe('Sprint 5 Bookings Engine, Locks & Custom Activities', () => {
       service.createBooking(
         { userId: 'cust-1', userType: 'customer', resolved: {} } as any,
         {
-          tourPackageId: '22222222-2222-2222-2222-222222222222',
-          tourSessionId: '11111111-1111-1111-1111-111111111111',
+          tourPackageId: '22222222-2222-4222-8222-222222222222',
+          tourSessionId: '11111111-1111-4111-8111-111111111111',
           bookingType: 'group',
           participantCount: 2,
           language: 'en',

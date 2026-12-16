@@ -1,0 +1,44 @@
+model AdminStaff {
+  id                String     @id @default(uuid()) @db.Uuid
+  email             String     @unique
+  phone             String?    @unique
+  passwordHash      String     @map("password_hash")
+  fullName          String     @map("full_name")
+  avatarUrl         String?    @map("avatar_url")
+  orgScopeLevel     ScopeLevel @default(global) @map("org_scope_level")
+  countryId         String?    @map("country_id") @db.Uuid
+  stateId           String?    @map("state_id") @db.Uuid
+  cityId            String?    @map("city_id") @db.Uuid
+  branchId          String?    @map("branch_id") @db.Uuid
+  preferredLanguage String     @default("en") @map("preferred_language")
+  status            UserStatus @default(active)
+  createdAtUtc      DateTime   @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc      DateTime   @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  branch                  Branch?                    @relation("BranchStaff", fields: [branchId], references: [id], onDelete: SetNull)
+  country                 GeoNode?                   @relation("StaffCountry", fields: [countryId], references: [id], onDelete: SetNull)
+  state                   GeoNode?                   @relation("StaffState", fields: [stateId], references: [id], onDelete: SetNull)
+  city                    GeoNode?                   @relation("StaffCity", fields: [cityId], references: [id], onDelete: SetNull)
+  managedBranches         Branch[]                   @relation("BranchManager")
+  staffRoles              StaffRole[]
+  notifications           Notification[]
+  auditLogs               AuditLog[]
+  submittedLogs           ApprovalLog[]              @relation("ApprovalSubmitter")
+  reviewedLogs            ApprovalLog[]              @relation("ApprovalReviewer")
+  reviewedDestinations    Destination[]              @relation("DestinationReviewer")
+  reviewedPackages        TourPackage[]              @relation("PackageReviewer")
+  reviewedProducts        Product[]                  @relation("ProductReviewer")
+  submittedChangeRequests DestinationChangeRequest[] @relation("ChangeRequestSubmitter")
+  reviewedChangeRequests  DestinationChangeRequest[] @relation("ChangeRequestReviewer")
+  approvedActivities      ActivityRequest[]          @relation("ActivityApprover")
+  requestedRefunds        Refund[]                   @relation("RefundRequester")
+  approvedRefunds         Refund[]                   @relation("RefundApprover")
+  approvedPayouts         Payout[]                   @relation("PayoutApprover")
+  assignedTickets         SupportTicket[]            @relation("TicketAssignee")
+  updatedSettings         PlatformSetting[]          @relation("SettingUpdater")
+
+  @@index([branchId])
+  @@index([orgScopeLevel, status])
+  @@index([countryId, stateId, cityId])
+  @@map("admin_staff")
+}

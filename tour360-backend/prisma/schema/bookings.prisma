@@ -1,0 +1,96 @@
+enum BookingStatus {
+  draft
+  pending_activity_quote
+  pending_policy_approval
+  awaiting_customer_confirm
+  awaiting_payment
+  payment_failed
+  confirmed
+  in_progress
+  completed
+  cancelled
+  refund_pending
+  refunded
+  no_show
+}
+
+enum BookingType {
+  public
+  group
+  family
+  private
+  one_to_one
+  corporate
+  custom
+}
+
+enum ActivityFeasibilityStatus {
+  pending_branch
+  branch_quoted
+  branch_rejected
+  head_office_approved
+  head_office_rejected
+  customer_accepted
+  customer_declined
+}
+
+model Booking {
+  id               String        @id @default(uuid()) @db.Uuid
+  bookingCode      String        @unique @map("booking_code")
+  customerId       String        @map("customer_id") @db.Uuid
+  destinationId    String        @map("destination_id") @db.Uuid
+  tourPackageId    String        @map("tour_package_id") @db.Uuid
+  tourSessionId    String?       @map("tour_session_id") @db.Uuid
+  branchId         String        @map("branch_id") @db.Uuid
+  guideId          String?       @map("guide_id") @db.Uuid
+  bookingType      BookingType   @map("booking_type")
+  participantCount Int           @map("participant_count")
+  familyInviteCode String?       @map("family_invite_code")
+  language         String
+  packageSnapshot  Json          @map("package_snapshot")
+  pricingSnapshot  Json          @map("pricing_snapshot")
+  status           BookingStatus @default(draft)
+  lockExpiresAtUtc DateTime?     @map("lock_expires_at_utc") @db.Timestamptz
+  couponCode       String?       @map("coupon_code")
+  createdAtUtc     DateTime      @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc     DateTime      @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  customer         Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  destination      Destination       @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  tourPackage      TourPackage       @relation(fields: [tourPackageId], references: [id], onDelete: Restrict)
+  tourSession      TourSession?      @relation(fields: [tourSessionId], references: [id], onDelete: SetNull)
+  branch           Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  guide            Guide?            @relation(fields: [guideId], references: [id], onDelete: SetNull)
+  activityRequests ActivityRequest[]
+
+  @@index([customerId, createdAtUtc])
+  @@index([branchId, status])
+  @@index([tourSessionId])
+  @@index([status, lockExpiresAtUtc])
+  @@index([guideId, status])
+  @@map("bookings")
+}
+
+model ActivityRequest {
+  id                String                    @id @default(uuid()) @db.Uuid
+  bookingId         String                    @map("booking_id") @db.Uuid
+  customerId        String                    @map("customer_id") @db.Uuid
+  branchId          String                    @map("branch_id") @db.Uuid
+  description       String
+  feasibilityStatus ActivityFeasibilityStatus @default(pending_branch) @map("feasibility_status")
+  extraChargeMinor  BigInt                    @default(0) @map("extra_charge_minor")
+  currency          String                    @default("USD") @db.Char(3)
+  branchNotes       String?                   @map("branch_notes")
+  approvedByStaffId String?                   @map("approved_by_staff_id") @db.Uuid
+  createdAtUtc      DateTime                  @default(now()) @map("created_at_utc") @db.Timestamptz
+  updatedAtUtc      DateTime                  @updatedAt @map("updated_at_utc") @db.Timestamptz
+
+  booking         Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customer        Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  branch          Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  approvedByStaff AdminStaff? @relation("ActivityApprover", fields: [approvedByStaffId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+  @@index([branchId, feasibilityStatus])
+  @@map("activity_requests")
+}
