@@ -38,6 +38,8 @@ export function useBranchesQueries(accessToken: string | null) {
     geoNodes: geoNodes.data ?? [],
     franchises: franchises.data ?? [],
     isLoading: branches.isLoading || franchises.isLoading,
+    error: branches.isError ? branches.error : franchises.isError ? franchises.error : null,
+    refetch: () => Promise.all([branches.refetch(), geoNodes.refetch(), franchises.refetch()]),
   };
 }
 

@@ -19,46 +19,35 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 
 const DEV_STAFF_ACCOUNTS = [
-  {
-    label: 'Super Admin (Head Office)',
-    email: 'admin@tour360.com',
-    password: 'Tour360Admin#2026',
-    redirectTo: '/admin',
-  },
-  {
-    label: 'Branch Administrator (Approvals)',
-    email: 'approver@tour360.com',
-    password: 'Tour360Admin#2026',
-    redirectTo: '/admin/submissions',
-  },
-  {
-    label: 'Company Branch Manager (Agra)',
-    email: 'branch@tour360.com',
-    password: 'Tour360Branch#2026',
-    redirectTo: '/branch-panel',
-  },
-  {
-    label: 'Franchise Manager (Jaipur)',
-    email: 'jaipur@tour360.com',
-    password: 'Tour360Branch#2026',
-    redirectTo: '/branch-panel',
-  },
-  {
-    label: 'Verified Tour Guide (Agra)',
-    email: 'guide@tour360.com',
-    password: 'Tour360Guide#2026',
-    redirectTo: '/branch-panel/live-console',
-  },
+  { label: 'Super Admin (Head Office)', email: 'admin@tour360.com', password: 'Tour360Admin#2026', redirectTo: '/admin' },
+  { label: 'Branch Administrator (Approvals)', email: 'approver@tour360.com', password: 'Tour360Admin#2026', redirectTo: '/admin/submissions' },
+  { label: 'Company Branch Manager (Agra)', email: 'branch@tour360.com', password: 'Tour360Branch#2026', redirectTo: '/branch-panel' },
+  { label: 'Franchise Manager (Jaipur)', email: 'jaipur@tour360.com', password: 'Tour360Branch#2026', redirectTo: '/branch-panel' },
+  { label: 'Verified Tour Guide (Agra)', email: 'guide@tour360.com', password: 'Tour360Guide#2026', redirectTo: '/branch-panel/live-console' },
 ];
 
-const SHOW_DEV_QUICK_LOGIN =
-  process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ENABLE_DEV_LOGIN === 'true';
+const SHOW_DEV_QUICK_LOGIN = process.env.NODE_ENV !== 'production';
 
 export default function StaffLoginPage() {
   const { t, getErrorMessage } = useAppTranslation();
   const pushToast = useToastStore((s) => s.pushToast);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const user = useAuthStore((s) => s.user);
+  const orgScope = useAuthStore((s) => s.orgScope);
   const setSession = useAuthStore((s) => s.setSession);
   const router = useRouter();
+
+  React.useEffect(() => {
+    if (!hydrated || !accessToken || !user) return;
+    const dest =
+      user.userType === 'guide'
+        ? '/branch-panel/live-console'
+        : orgScope?.level === 'branch'
+          ? '/branch-panel'
+          : '/admin';
+    router.replace(dest);
+  }, [hydrated, accessToken, user, orgScope?.level, router]);
 
   const {
     register,
@@ -93,6 +82,7 @@ export default function StaffLoginPage() {
       const safeNext =
         nextParam &&
           nextParam.startsWith('/') &&
+          !nextParam.startsWith('//') &&
           !(nextParam.startsWith('/admin') && defaultRoute.startsWith('/branch-panel'))
           ? nextParam
           : null;
@@ -120,7 +110,7 @@ export default function StaffLoginPage() {
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold text-text-primary">Staff &amp; Branch Portal Sign In</h1>
         <p className="mt-1 text-xs text-text-muted">
-          Authenticated against api.&lt;domain&gt; with dynamic PostgreSQL RBAC permissions.
+          Authenticated against the Tour360 Core API with dynamic PostgreSQL RBAC permissions.
         </p>
 
         <form onSubmit={handleSubmit((vals) => performLogin(vals))} className="mt-6 space-y-4">
@@ -167,9 +157,7 @@ export default function StaffLoginPage() {
                   <div className="mt-2.5 flex gap-2">
                     <button
                       type="button"
-                      onClick={() =>
-                        applyQuickFill(acct.email, acct.password, acct.redirectTo, false)
-                      }
+                      onClick={() => applyQuickFill(acct.email, acct.password, acct.redirectTo, false)}
                       className="rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-text-secondary hover:bg-elevated"
                     >
                       Fill
@@ -177,9 +165,7 @@ export default function StaffLoginPage() {
                     <button
                       type="button"
                       disabled={isSubmitting}
-                      onClick={() =>
-                        applyQuickFill(acct.email, acct.password, acct.redirectTo, true)
-                      }
+                      onClick={() => applyQuickFill(acct.email, acct.password, acct.redirectTo, true)}
                       className="rounded-lg bg-primary px-3 py-1 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
                     >
                       Quick Sign In

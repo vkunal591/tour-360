@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { DEFAULT_PUBLIC_SITE_CONFIG } from '@tour360/shared-contracts';
+import { filterPublicSiteConfig } from '../src/modules/operations/helpers/site-config.helper';
 import { OperationsService } from '../src/modules/operations/operations.service';
 
 describe('Sprint 10 Operations Public Site Config & Audit', () => {
@@ -84,5 +85,33 @@ describe('Sprint 10 Operations Public Site Config & Audit', () => {
     await expect(service.saveAdminSiteConfig('staff-1', unsafeConfig)).rejects.toThrow(
       BadRequestException,
     );
+  });
+
+  it('filters /virtual-tour/ and /support links by live360 and customerSupport flags', () => {
+    const configWithRoutes = {
+      ...DEFAULT_PUBLIC_SITE_CONFIG,
+      headerGroups: [
+        {
+          id: 'grp-vr',
+          label: 'Virtual Tours',
+          href: '/virtual-tour/taj-mahal',
+          enabled: true,
+          links: [{ id: 'l-vr', label: 'Taj 360', href: '/virtual-tour/taj-mahal', enabled: true }],
+        },
+        {
+          id: 'grp-sup',
+          label: 'Support',
+          href: '/support',
+          enabled: true,
+          links: [{ id: 'l-sup', label: 'Help Desk', href: '/support', enabled: true }],
+        },
+      ],
+    };
+
+    const filtered = filterPublicSiteConfig({
+      ...configWithRoutes,
+      features: { ...configWithRoutes.features, live360: false, customerSupport: false },
+    });
+    expect(filtered.headerGroups).toHaveLength(0);
   });
 });

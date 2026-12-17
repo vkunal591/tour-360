@@ -23,24 +23,34 @@ interface BranchCommissionRow {
   createdAtUtc?: string;
 }
 
+interface BranchPayoutRow {
+  id: string;
+  netAmountMinor: number;
+  deductionsMinor: number;
+  currency: CurrencyCode;
+  status: string;
+  createdAtUtc?: string;
+}
+
 export default function BranchFinancePage() {
-  const { formatPrice } = useAppTranslation();
+  const { formatPrice, getErrorMessage } = useAppTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
 
   const [activeTab, setActiveTab] = useState('all');
   const [dateRange, setDateRange] = useState<DateRangeValue>({ from: '', to: '' });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [inspectRow, setInspectRow] = useState<BranchCommissionRow | null>(null);
+  const [inspectRow, setInspectRow] = useState<Record<string, unknown> | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['branch', 'finance'],
     enabled: Boolean(accessToken),
     queryFn: async () =>
-      (await apiClient.get<{ commissions: BranchCommissionRow[] }>(ENDPOINTS.BRANCH.FINANCE)).data,
+      (await apiClient.get<{ commissions: BranchCommissionRow[]; payouts?: BranchPayoutRow[] }>(ENDPOINTS.BRANCH.FINANCE)).data,
   });
 
   const rows = useMemo(() => data?.commissions ?? [], [data]);
+  const payouts = useMemo(() => data?.payouts ?? [], [data]);
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
@@ -69,6 +79,7 @@ export default function BranchFinancePage() {
           { key: 'all', label: 'All Earnings' },
           { key: 'eligible', label: 'Eligible' },
           { key: 'settled', label: 'Settled' },
+          { key: 'payouts', label: 'Payout Batches', badgeCount: payouts.length },
         ]}
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -80,12 +91,32 @@ export default function BranchFinancePage() {
           setPage(1);
         }}
         isLoading={isLoading}
-        totalItems={filtered.length}
+        errorMessage={error ? getErrorMessage(error) : null}
+        onRetry={() => { void refetch(); }}
+        totalItems={activeTab === 'payouts' ? payouts.length : filtered.length}
         page={page}
         pageSize={pageSize}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
       >
+        {activeTab === 'payouts' ? (
+          <table className="w-full min-w-[560px] text-left text-xs">
+            <thead className="border-b border-border bg-elevated/50 text-[11px] font-semibold uppercase text-text-muted">
+              <tr><th className="px-4 py-3">Batch ID</th><th className="px-4 py-3">Deductions</th><th className="px-4 py-3">Net Payout</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {paginateRows(payouts, page, pageSize).map((p) => (
+                <tr key={p.id} className="hover:bg-elevated/40">
+                  <td className="px-4 py-3 font-mono text-text-secondary">{p.id.slice(0, 10)}</td>
+                  <td className="px-4 py-3 tabular-nums text-text-muted">{formatPrice(p.deductionsMinor, p.currency)}</td>
+                  <td className="px-4 py-3 font-bold tabular-nums text-success">{formatPrice(p.netAmountMinor, p.currency)}</td>
+                  <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
+                  <td className="px-4 py-3 text-right"><RowActionMenu actions={[{ label: 'Inspect Payout', icon: 'eye', onClick: () => setInspectRow(p as unknown as Record<string, unknown>) }]} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
         <table className="w-full min-w-[560px] text-left text-xs">
           <thead className="border-b border-border bg-elevated/50 text-[11px] font-semibold uppercase text-text-muted">
             <tr>
@@ -114,7 +145,7 @@ export default function BranchFinancePage() {
                 <td className="px-4 py-3 text-right">
                   <RowActionMenu
                     actions={[
-                      { label: 'Inspect Commission', icon: 'eye', onClick: () => setInspectRow(row) },
+                      { label: 'Inspect Commission', icon: 'eye', onClick: () => setInspectRow(row as unknown as Record<string, unknown>) },
                     ]}
                   />
                 </td>
@@ -122,22 +153,23 @@ export default function BranchFinancePage() {
             ))}
           </tbody>
         </table>
+        )}
       </DataTableCard>
 
       <ResponsiveDialog
         open={Boolean(inspectRow)}
         onClose={() => setInspectRow(null)}
-        title="Commission Split Detail"
+        title="Branch Finance Detail"
         size="sm"
       >
         {inspectRow && (
           <DetailGrid
-            fields={[
-              { label: 'Source', value: inspectRow.sourceType?.toUpperCase() ?? 'BOOKING' },
-              { label: 'Gross', value: formatPrice(inspectRow.grossMinor, inspectRow.currency) },
-              { label: 'Branch Net Share', value: formatPrice(inspectRow.branchShareMinor, inspectRow.currency) },
-              { label: 'Status', value: <StatusBadge status={inspectRow.settlementStatus} /> },
-            ]}
+            fields={Object.entries(inspectRow).slice(0, 6).map(([k, v]) => ({
+              label: k,
+              value: k.endsWith('Minor') && typeof v === 'number'
+                ? formatPrice(v, (inspectRow.currency as CurrencyCode) ?? 'INR')
+                : String(v ?? '—'),
+            }))}
             rawData={inspectRow}
           />
         )}

@@ -9,6 +9,9 @@ import {
 import { PrismaService } from '../../database/prisma.service';
 
 export async function getSiteConfig(prisma: PrismaService): Promise<PublicSiteConfig> {
+  if (!prisma?.platformSetting?.findUnique) {
+    return DEFAULT_PUBLIC_SITE_CONFIG;
+  }
   const record = await prisma.platformSetting.findUnique({
     where: { key: 'public_site_config' },
   });
@@ -54,4 +57,53 @@ export function featureForExperienceType(
     default:
       return null;
   }
+}
+
+export const DEFAULT_PRICING_CONFIG = {
+  defaultPlatformBps: 1500,
+  franchisePlatformBps: 2000,
+  gstPercent: 18,
+} as const;
+
+export interface EffectivePricingConfig {
+  defaultPlatformBps: number;
+  franchisePlatformBps: number;
+  gstPercent: number;
+  isConfigured: boolean;
+}
+
+type PlatformSettingReader = {
+  platformSetting?: {
+    findUnique?: (args: { where: { key: string } }) => Promise<{ valueJson: unknown } | null>;
+  };
+};
+
+export async function getEffectivePricingConfig(
+  prismaOrTx: PlatformSettingReader,
+): Promise<EffectivePricingConfig> {
+  if (!prismaOrTx?.platformSetting?.findUnique) {
+    return { ...DEFAULT_PRICING_CONFIG, isConfigured: false };
+  }
+  const record = await prismaOrTx.platformSetting.findUnique({
+    where: { key: 'pricing_config' },
+  });
+  if (!record || !record.valueJson || typeof record.valueJson !== 'object') {
+    return { ...DEFAULT_PRICING_CONFIG, isConfigured: false };
+  }
+  const raw = record.valueJson as Record<string, unknown>;
+  return {
+    defaultPlatformBps:
+      typeof raw.defaultPlatformBps === 'number'
+        ? raw.defaultPlatformBps
+        : DEFAULT_PRICING_CONFIG.defaultPlatformBps,
+    franchisePlatformBps:
+      typeof raw.franchisePlatformBps === 'number'
+        ? raw.franchisePlatformBps
+        : DEFAULT_PRICING_CONFIG.franchisePlatformBps,
+    gstPercent:
+      typeof raw.gstPercent === 'number'
+        ? raw.gstPercent
+        : DEFAULT_PRICING_CONFIG.gstPercent,
+    isConfigured: true,
+  };
 }

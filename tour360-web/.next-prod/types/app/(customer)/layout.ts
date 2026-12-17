@@ -1,4 +1,4 @@
-// File: D:\Development\Own_Projects\Tour360\tour360-web\src\app\(customer)\layout.tsx
+// File: /Users/HOMOTOZ PVT. LTD./Desktop/Development/tempdev/GitHub/tour-360/tour360-web/src/app/(customer)/layout.tsx
 import * as entry from '../../../../src/app/(customer)/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

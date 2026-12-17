@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ENDPOINTS } from '@tour360/shared-contracts';
 import { DynamicFieldConfig, DynamicFormDialog } from '@/components/forms/DynamicFormDialog';
 import { DataTable, DataTableColumn } from '@/components/ui/DataTable';
 import { DataTableCard } from '@/components/ui/DataTableCard';
@@ -9,6 +10,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { useQualityScorecardsQuery } from './quality.api';
@@ -69,19 +71,20 @@ const VIOLATION_FIELDS: DynamicFieldConfig<ViolationFormState>[] = [
 
 export function AdminQualityScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const pushToast = useToastStore((s) => s.pushToast);
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState();
 
   const [violationTarget, setViolationTarget] = useState<BranchScorecard | null>(null);
   const [violationForm, setViolationForm] = useState(EMPTY_VIOLATION_FORM);
 
-  const { branches, isLoading } = useQualityScorecardsQuery(accessToken);
+  const { branches, isLoading, error, refetch } = useQualityScorecardsQuery(accessToken);
 
   const violationMutation = useToastMutation({
     mutationFn: async () => {
       if (!violationTarget?.franchiseId) return null;
       const penalty = violationForm.severity === 'critical' ? 20 : violationForm.severity === 'major' ? 10 : 5;
-      await apiClient.post(`/api/v1/admin/franchises/${violationTarget.franchiseId}/violations`, {
+      await apiClient.post(ENDPOINTS.ADMIN.FRANCHISE_VIOLATIONS(violationTarget.franchiseId), {
         severity: violationForm.severity,
         reason: violationForm.reason.trim(),
         penaltyPoints: penalty,
@@ -119,6 +122,7 @@ export function AdminQualityScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search branch code, name, or city..."
         searchValue={searchQuery} onSearchChange={setSearchQuery}
         onReset={() => { setActiveTab('all'); resetFilters(); }} isLoading={isLoading}
+        errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
         totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >
         <DataTable

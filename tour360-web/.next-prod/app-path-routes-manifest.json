@@ -1,14 +1,14 @@
 {
   "/_not-found/page": "/_not-found",
   "/(customer)/bookings/page": "/bookings",
-  "/(customer)/bookings/new/page": "/bookings/new",
+  "/(public)/destinations/page": "/destinations",
+  "/(public)/login/page": "/login",
+  "/(public)/marketplace/page": "/marketplace",
   "/(public)/page": "/",
   "/(customer)/support/page": "/support",
-  "/(customer)/orders/page": "/orders",
-  "/(public)/marketplace/page": "/marketplace",
-  "/(public)/login/page": "/login",
   "/(public)/destinations/[slug]/page": "/destinations/[slug]",
-  "/(public)/destinations/page": "/destinations",
-  "/virtual-tour/[sessionId]/page": "/virtual-tour/[sessionId]",
-  "/(public)/theme/page": "/theme"
+  "/(customer)/bookings/new/page": "/bookings/new",
+  "/(customer)/orders/page": "/orders",
+  "/(public)/theme/page": "/theme",
+  "/virtual-tour/[sessionId]/page": "/virtual-tour/[sessionId]"
 }

@@ -15,5 +15,7 @@ export function useSupportTicketsQuery(accessToken: string | null) {
   return {
     tickets: query.data ?? [],
     isLoading: query.isLoading,
+    error: query.isError ? query.error : null,
+    refetch: query.refetch,
   };
 }

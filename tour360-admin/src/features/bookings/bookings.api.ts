@@ -28,6 +28,8 @@ export function useAdminBookingsQueries(accessToken: string | null) {
   return {
     bookings: bookingsQuery.data ?? [],
     isLoading: bookingsQuery.isLoading,
+    error: bookingsQuery.isError ? bookingsQuery.error : null,
+    refetch: bookingsQuery.refetch,
     branches: branchesQuery.data ?? [],
   };
 }
@@ -52,6 +54,8 @@ export function useBranchBookingsQueries(accessToken: string | null) {
   return {
     items: bookingsQuery.data ?? [],
     isLoading: bookingsQuery.isLoading,
+    error: bookingsQuery.isError ? bookingsQuery.error : null,
+    refetch: bookingsQuery.refetch,
     verifiedGuides: guides.filter((g) => g.verificationStatus === 'verified'),
   };
 }

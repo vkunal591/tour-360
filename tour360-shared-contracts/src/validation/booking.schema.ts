@@ -9,6 +9,11 @@ export const bookingCreateSchema = z.object({
   language: z.string().min(2),
   guideId: z.string().uuid().optional(),
   couponCode: z.string().trim().max(40).optional(),
+  travelerName: z.string().trim().max(120).optional(),
+  pacingStyle: z.string().trim().max(60).optional(),
+  preferredDate: z.string().trim().max(24).optional(),
+  timeWindowId: z.string().trim().max(40).optional(),
+  customActivityOptionIds: z.array(z.string().trim().max(64)).max(20).optional(),
   customActivities: z
     .array(z.object({ description: z.string().trim().min(5).max(500) }))
     .optional(),

@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-dist",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "jsx": "react-jsx",
+    "incremental": false
+  },
+  "include": [
+    "src/core/navigation/adminNav.config.ts",
+    "src/core/navigation/branchNav.config.ts",
+    "src/features/dashboard/helpers/dashboardCharts.helper.ts",
+    "src/features/destinations/helpers/destinationsPayload.helper.ts",
+    "src/features/reports/helpers/reportsCsv.helper.ts",
+    "src/features/site-settings/siteSettings.helper.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next", ".test-dist"]
+}

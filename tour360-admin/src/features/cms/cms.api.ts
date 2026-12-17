@@ -11,7 +11,7 @@ export function useAdminCmsQueries(accessToken: string | null) {
   const bannersQuery = useQuery({
     queryKey: ['admin', 'banners'],
     enabled,
-    queryFn: async () => (await apiClient.get<BannerRow[]>('/api/v1/cms/banners')).data,
+    queryFn: async () => (await apiClient.get<BannerRow[]>(ENDPOINTS.ADMIN.BANNERS)).data,
   });
 
   const couponsQuery = useQuery({
@@ -23,7 +23,11 @@ export function useAdminCmsQueries(accessToken: string | null) {
   return {
     banners: bannersQuery.data ?? [],
     loadingBanners: bannersQuery.isLoading,
+    bannersError: bannersQuery.isError ? bannersQuery.error : null,
+    refetchBanners: bannersQuery.refetch,
     coupons: couponsQuery.data ?? [],
     loadingCoupons: couponsQuery.isLoading,
+    couponsError: couponsQuery.isError ? couponsQuery.error : null,
+    refetchCoupons: couponsQuery.refetch,
   };
 }

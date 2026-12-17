@@ -118,6 +118,10 @@ export class OperationsService {
     return this.cms.getAdminSiteConfig();
   }
 
+  getSiteConfigHistory() {
+    return this.cms.getSiteConfigHistory();
+  }
+
   getPublicSiteConfig(): Promise<PublicSiteConfig> {
     return this.cms.getPublicSiteConfig();
   }

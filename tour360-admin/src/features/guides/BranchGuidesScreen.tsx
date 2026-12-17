@@ -13,6 +13,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useBranchGuidesQueries } from './guides.api';
 import {
@@ -42,6 +43,7 @@ const BRANCH_GUIDE_COLUMNS: DataTableColumn<GuideRecord>[] = [
 
 export function BranchGuidesScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const isGuideActor = useAuthStore((s) => s.user?.userType === 'guide');
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState();
   const [showSubmitGuide, setShowSubmitGuide] = useState(false);
@@ -53,7 +55,7 @@ export function BranchGuidesScreen() {
   const [targetDestId, setTargetDestId] = useState('');
   const [changeNote, setChangeNote] = useState('');
 
-  const { guides, isLoading, destinations } = useBranchGuidesQueries(accessToken);
+  const { guides, isLoading, error, refetch, destinations } = useBranchGuidesQueries(accessToken);
 
   const submitGuideMutation = useToastMutation({
     mutationFn: () => apiClient.post(ENDPOINTS.BRANCH.GUIDES, {
@@ -107,7 +109,7 @@ export function BranchGuidesScreen() {
         subtitle="Submit branch guide candidates, schedule local availability windows, and propose central destination corrections."
         actions={!isGuideActor ? (
           <>
-            <AppButton variant="secondary" icon="sliders" onClick={() => setShowDestChange(true)}>Propose Destination Edit</AppButton>
+            <AppButton variant="secondary" icon="sliders" onClick={() => { setTargetDestId((cur) => cur || destinations[0]?.id || ''); setShowDestChange(true); }}>Propose Destination Edit</AppButton>
             <AppButton icon="plus" onClick={() => setShowSubmitGuide(true)}>Submit Guide Candidate</AppButton>
           </>
         ) : undefined}
@@ -125,7 +127,7 @@ export function BranchGuidesScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchValue={searchQuery} onSearchChange={setSearchQuery}
         searchPlaceholder="Search guide name, category, or language..." dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
-        isLoading={isLoading} emptyTitle="No branch guides yet" emptyDescription="Submit a guide candidate or adjust active filters."
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} emptyTitle="No branch guides yet" emptyDescription="Submit a guide candidate or adjust active filters."
       >
         <DataTable
           rows={filtered}

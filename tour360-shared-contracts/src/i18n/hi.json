@@ -35,7 +35,8 @@
     "orders": "ऑर्डर",
     "profile": "प्रोफ़ाइल",
     "adminPanel": "एडमिन पैनल",
-    "branchPanel": "ब्रांच पैनल"
+    "branchPanel": "ब्रांच पैनल",
+    "guides": "गाइड्स"
   },
   "auth": {
     "login": "साइन इन",

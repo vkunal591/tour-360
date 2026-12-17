@@ -34,12 +34,29 @@ export interface PayoutRow {
   createdAtUtc?: string;
 }
 
+export interface PaymentRow {
+  id: string;
+  referenceType: string;
+  referenceId: string;
+  gateway: string;
+  gatewayOrderId?: string | null;
+  amountMinor: number;
+  currency: CurrencyCode;
+  status: string;
+  createdAtUtc?: string;
+  customer?: { fullName: string; email?: string } | null;
+}
+
 export interface RefundFormState {
   paymentId: string;
+  refundMode: 'full' | 'partial';
+  amountMinor: string;
   reason: string;
 }
 
 export const EMPTY_REFUND_FORM: RefundFormState = {
   paymentId: '',
+  refundMode: 'full',
+  amountMinor: '',
   reason: '',
 };

@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ENDPOINTS, PERMISSIONS, PermissionKey } from '@tour360/shared-contracts';
 import { apiClient } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
 import { PortalCommandPalette } from './helpers/PortalCommandPalette';
 import { PortalSidebar } from './helpers/PortalSidebar';
 import { PortalTopbar } from './helpers/PortalTopbar';
@@ -35,7 +36,9 @@ export function PortalShell({ portalTitle, portalSubtitle, welcomeText, navItems
   const refreshToken = useAuthStore((s) => s.refreshToken);
   const roles = useAuthStore((s) => s.roles);
   const hasPermission = useAuthStore((s) => s.hasPermission);
+  const hasAnyPermission = useAuthStore((s) => s.hasAnyPermission);
   const clearSession = useAuthStore((s) => s.clearSession);
+  const pushToast = useToastStore((s) => s.pushToast);
   const queryClient = useQueryClient();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -58,12 +61,14 @@ export function PortalShell({ portalTitle, portalSubtitle, welcomeText, navItems
   const { data: notifications = [] } = useQuery({
     queryKey: ['me', 'notifications'],
     enabled: Boolean(accessToken),
-    queryFn: async () => (await apiClient.get<NotificationRow[]>('/api/v1/me/notifications')).data,
+    refetchInterval: 30_000,
+    queryFn: async () => (await apiClient.get<NotificationRow[]>(ENDPOINTS.ME.NOTIFICATIONS)).data,
   });
 
   const markReadMutation = useMutation({
-    mutationFn: (id: string) => apiClient.patch(`/api/v1/me/notifications/${id}/read`, {}),
+    mutationFn: (id: string) => apiClient.patch(ENDPOINTS.ME.NOTIFICATION_READ(id), {}),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me', 'notifications'] }),
+    onError: () => pushToast({ variant: 'error', message: 'Could not mark notification as read.' }),
   });
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -91,17 +96,31 @@ export function PortalShell({ portalTitle, portalSubtitle, welcomeText, navItems
   }, [pathname, currentSearch, navItems]);
 
   const handleLogout = async () => {
+    if (!accessToken && !refreshToken) {
+      router.push('/login');
+      return;
+    }
     try {
       await apiClient.post(ENDPOINTS.AUTH.LOGOUT, { refreshToken: refreshToken ?? undefined, portal: 'admin' }, { skipAuth: true });
-    } catch { /* best effort */ } finally { clearSession(); router.push('/login'); }
+    } catch { /* best effort */ } finally {
+      clearSession();
+      queryClient.clear();
+      router.push('/login');
+    }
   };
 
-  const isItemAllowed = (perm?: PermissionKey) => !perm || !accessToken || hasPermission(perm);
+  const isItemAllowed = (perm?: PermissionKey, perms?: PermissionKey[]) => {
+    if (!perm && (!perms || perms.length === 0)) return true;
+    if (!accessToken) return false;
+    if (perms && perms.length > 0) return hasAnyPermission(perms);
+    return perm ? hasPermission(perm) : true;
+  };
+
   const queryTerm = menuFilter.trim().toLowerCase();
   const visibleNavItems = navItems
-    .filter((item) => isItemAllowed(item.permission))
+    .filter((item) => isItemAllowed(item.permission, item.permissions))
     .map((item) => {
-      const allowedChildren = item.children?.filter((c) => isItemAllowed(c.permission));
+      const allowedChildren = item.children?.filter((c) => isItemAllowed(c.permission, c.permissions));
       if (!queryTerm) return { ...item, children: allowedChildren };
       const parentMatches = item.label.toLowerCase().includes(queryTerm);
       return { ...item, children: parentMatches ? allowedChildren : allowedChildren?.filter((c) => c.label.toLowerCase().includes(queryTerm)) };
@@ -109,7 +128,7 @@ export function PortalShell({ portalTitle, portalSubtitle, welcomeText, navItems
     .filter((item) => (item.children ? item.children.length > 0 : Boolean(item.href) && (!queryTerm || item.label.toLowerCase().includes(queryTerm))));
 
   const displayName = user?.fullName ?? 'Tour360 Operator';
-  const roleLabel = roles[0]?.name ?? (accessToken ? 'Staff Member' : 'Preview Session');
+  const roleLabel = roles[0]?.name ?? (accessToken ? 'Staff Member' : 'Signing In');
   const pageTitle = PORTAL_PAGE_TITLES[pathname] ?? welcomeText;
   const initials = displayName.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
   const portalKind = pathname.startsWith('/branch-panel') ? 'branch' : 'admin';
@@ -139,7 +158,7 @@ export function PortalShell({ portalTitle, portalSubtitle, welcomeText, navItems
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalTopbar
-          portalLabel={portalSubtitle} pageTitle={pageTitle} displayName={displayName} roleLabel={roleLabel} initials={initials}
+          portalKind={portalKind} portalLabel={portalSubtitle} pageTitle={pageTitle} displayName={displayName} roleLabel={roleLabel} initials={initials}
           hasAccessToken={Boolean(accessToken)} canManageSettings={hasPermission(PERMISSIONS.SETTINGS_MANAGE)}
           notifications={notifications}
           onToggleNav={() => (typeof window !== 'undefined' && window.innerWidth < 1024 ? setMobileOpen((v) => !v) : setCollapsed((v) => !v))}

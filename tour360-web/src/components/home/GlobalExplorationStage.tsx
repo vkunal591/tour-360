@@ -1,33 +1,47 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
+import { type HomepageSectionConfig } from '@tour360/shared-contracts';
 import { AppIcon, type WebIconName } from '@/components/ui/AppIcon';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { usePublicSiteConfig } from '@/lib/siteConfig';
 
 /** Public Why Tour360 content is authored and published from Site Settings. */
-export function GlobalExplorationStage() {
+export function GlobalExplorationStage({ sectionConfig }: { sectionConfig?: HomepageSectionConfig }) {
   const { data: siteConfig } = usePublicSiteConfig();
   const section = siteConfig?.whyTour360;
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const visibleCards = useMemo(
+    () =>
+      section?.cards
+        ? sectionConfig?.maxItems
+          ? section.cards.slice(0, Math.max(1, Math.trunc(sectionConfig.maxItems)))
+          : section.cards
+        : [],
+    [section?.cards, sectionConfig?.maxItems],
+  );
 
   useEffect(() => {
     setActiveCardId((currentId) =>
-      section?.cards.some((card) => card.id === currentId)
+      visibleCards.some((card) => card.id === currentId)
         ? currentId
-        : section?.cards[0]?.id ?? null,
+        : visibleCards[0]?.id ?? null,
     );
-  }, [section?.cards]);
+  }, [visibleCards]);
 
-  if (!section?.enabled || section.cards.length === 0) return null;
+  if (!section?.enabled || visibleCards.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6" aria-labelledby="why-tour360-heading">
-      <SectionHeading watermark="WHY TOUR360" title={section.heading} subtitle={section.subtitle} />
+      <SectionHeading
+        watermark={sectionConfig?.watermark || 'WHY TOUR360'}
+        title={sectionConfig?.title || section.heading}
+        subtitle={sectionConfig?.subtitle || section.subtitle}
+      />
       <div className="mt-8 flex flex-col gap-3 md:h-[460px] md:flex-row">
-        {section.cards.map((card, index) => {
+        {visibleCards.map((card, index) => {
           const expanded = activeCardId === card.id;
 
           return (

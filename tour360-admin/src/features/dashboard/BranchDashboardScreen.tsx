@@ -19,13 +19,13 @@ import { mapBranchDashboardRows, useBranchDashboardQuery } from './dashboard.api
 import type { BranchOpsRow } from './dashboard.model';
 
 export function BranchDashboardScreen() {
-  const { formatPrice } = useAppTranslation();
+  const { formatPrice, getErrorMessage } = useAppTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
   const router = useRouter();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState({ initialPageSize: 5 });
   const [inspectRow, setInspectRow] = useState<BranchOpsRow | null>(null);
 
-  const { data, isLoading } = useBranchDashboardQuery(accessToken);
+  const { data, isLoading, error, refetch } = useBranchDashboardQuery(accessToken);
   const rows = useMemo(() => mapBranchDashboardRows(data), [data]);
 
   const filtered = useMemo(() => rows.filter((r) => {
@@ -69,7 +69,8 @@ export function BranchDashboardScreen() {
             tabs={[{ key: 'all', label: 'All Assigned' }, { key: 'tour', label: 'Virtual Tours' }, { key: 'order', label: 'Handicraft Orders' }]}
             activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search code, explorer, or experience..." searchValue={searchQuery} onSearchChange={setSearchQuery}
             dateRange={dateRange} onDateRangeChange={setDateRange} onReset={() => { setActiveTab('all'); resetFilters(); }}
-            isLoading={isLoading} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+            isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
+            totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
             footerExtra={<Link href="/branch-panel/bookings" className="font-semibold text-primary hover:underline">Open Branch Bookings →</Link>}
           >
             <table className="w-full min-w-[580px] text-left text-xs">
@@ -101,10 +102,12 @@ export function BranchDashboardScreen() {
         <div className="xl:col-span-4">
           <RevenueDonutChart
             title="Settlement Breakdown" totalFormatted={formatPrice(totalBranchShare, currency)} centerLabel="Net Share"
-            deltaLabel={`${summary?.assignedBookingsCount ?? 0} bookings`} filterOptions={['By Settlement Status']}
-            slices={[
-              { label: 'Eligible', value: eligible || 1, displayAmount: formatPrice(eligible, currency), percentage: totalBranchShare ? Math.round((eligible / totalBranchShare) * 100) : 50, color: '#0D9488' },
-              { label: 'Settled', value: settled || (eligible ? 0 : 1), displayAmount: formatPrice(settled, currency), percentage: totalBranchShare ? Math.round((settled / totalBranchShare) * 100) : 50, color: '#16A34A' },
+            deltaLabel={`${summary?.assignedBookingsCount ?? 0} bookings`} subtitleLabel="current cycle" filterOptions={['By Settlement Status']}
+            slices={totalBranchShare > 0 ? [
+              { label: 'Eligible', value: eligible, displayAmount: formatPrice(eligible, currency), percentage: Math.round((eligible / totalBranchShare) * 100), color: '#0D9488' },
+              { label: 'Settled', value: settled, displayAmount: formatPrice(settled, currency), percentage: Math.round((settled / totalBranchShare) * 100), color: '#16A34A' },
+            ] : [
+              { label: 'No Settlements Yet', value: 1, displayAmount: formatPrice(0, currency), percentage: 0, color: '#64748B' },
             ]}
           />
         </div>

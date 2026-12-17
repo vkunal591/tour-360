@@ -93,9 +93,14 @@ export function ControlledTagChips({
   const chips = value.split(',').map((s) => s.trim()).filter(Boolean);
 
   const commit = (raw: string) => {
-    const next = raw.replace(/,/g, '').trim();
-    if (!next || chips.includes(next)) { setDraft(''); return; }
-    onValueChange([...chips, next].join(', '));
+    const incoming = raw.split(',').map((s) => s.trim()).filter(Boolean);
+    const merged = [...chips];
+    for (const item of incoming) {
+      if (!merged.includes(item)) merged.push(item);
+    }
+    if (merged.length !== chips.length) {
+      onValueChange(merged.join(', '));
+    }
     setDraft('');
   };
 

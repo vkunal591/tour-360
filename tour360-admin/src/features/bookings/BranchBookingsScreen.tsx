@@ -11,6 +11,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useBranchBookingsQueries } from './bookings.api';
 import type { BranchBookingItem } from './bookings.model';
@@ -26,6 +27,7 @@ const BRANCH_BOOKING_COLUMNS: DataTableColumn<BranchBookingItem>[] = [
 
 export function BranchBookingsScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -46,7 +48,7 @@ export function BranchBookingsScreen() {
     setPage(1);
   }, [searchParams, setActiveTab, setPage]);
 
-  const { items, isLoading, verifiedGuides } = useBranchBookingsQueries(accessToken);
+  const { items, isLoading, error, refetch, verifiedGuides } = useBranchBookingsQueries(accessToken);
 
   const assignMutation = useToastMutation({
     mutationFn: async () => {
@@ -101,7 +103,8 @@ export function BranchBookingsScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search booking code or guest name..."
         searchValue={searchQuery} onSearchChange={setSearchQuery} dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }}
-        isLoading={isLoading} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
+        totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >
         <DataTable
           rows={filtered}

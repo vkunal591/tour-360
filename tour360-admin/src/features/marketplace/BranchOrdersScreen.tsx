@@ -3,13 +3,16 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ENDPOINTS } from '@tour360/shared-contracts';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, DataTableColumn } from '@/components/ui/DataTable';
 import { DataTableCard } from '@/components/ui/DataTableCard';
+import { InspectRecordDialog } from '@/components/ui/InspectRecordDialog';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useBranchOrdersQueries } from './marketplace.api';
 import type { BranchInventoryRow, BranchOrderRow } from './marketplace.model';
@@ -31,12 +34,15 @@ const INVENTORY_COLUMNS: DataTableColumn<BranchInventoryRow>[] = [
 
 export function BranchOrdersScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const searchParams = useSearchParams();
 
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } =
     useTableQueryState({ initialTab: searchParams.get('tab') ?? 'orders' });
 
+  const [inspectOrder, setInspectOrder] = useState<BranchOrderRow | null>(null);
   const [shipTarget, setShipTarget] = useState<BranchOrderRow | null>(null);
+  const [deliverTarget, setDeliverTarget] = useState<BranchOrderRow | null>(null);
   const [carrier, setCarrier] = useState('DHL Express');
   const [trackingNumber, setTrackingNumber] = useState('');
 
@@ -45,12 +51,21 @@ export function BranchOrdersScreen() {
     setPage(1);
   }, [searchParams, setActiveTab, setPage]);
 
-  const { inventory, loadingInv, orders, loadingOrders } = useBranchOrdersQueries(accessToken);
+  const { inventory, loadingInv, inventoryError, refetchInventory, orders, loadingOrders, ordersError, refetchOrders } =
+    useBranchOrdersQueries(accessToken);
 
   const restockMutation = useToastMutation({
     mutationFn: (row: BranchInventoryRow) => apiClient.patch(ENDPOINTS.BRANCH.INVENTORY_DETAIL(row.id), { allocatedQty: row.allocatedQty + 5 }),
     invalidateKeys: [['branch', 'inventory']],
     successMessage: 'Branch stock allocation updated (+5).',
+  });
+
+  const statusStepMutation = useToastMutation({
+    mutationFn: (input: { id: string; status: 'packing' | 'delivered' }) =>
+      apiClient.patch(ENDPOINTS.BRANCH.FULFIL_ORDER(input.id), { status: input.status }),
+    invalidateKeys: [['branch', 'orders']],
+    successMessage: (_, input) => `Order marked ${input.status}.`,
+    onSuccess: () => setDeliverTarget(null),
   });
 
   const shipMutation = useToastMutation({
@@ -82,23 +97,51 @@ export function BranchOrdersScreen() {
         searchValue={searchQuery} onSearchChange={setSearchQuery}
         dateRange={activeTab === 'orders' ? dateRange : undefined} onDateRangeChange={activeTab === 'orders' ? setDateRange : undefined}
         onReset={resetFilters} isLoading={activeTab === 'orders' ? loadingOrders : loadingInv}
+        errorMessage={
+          activeTab === 'orders'
+            ? (ordersError ? getErrorMessage(ordersError) : null)
+            : (inventoryError ? getErrorMessage(inventoryError) : null)
+        }
+        onRetry={() => { void (activeTab === 'orders' ? refetchOrders() : refetchInventory()); }}
         totalItems={activeTab === 'orders' ? filteredOrders.length : filteredInv.length}
         page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >
         {activeTab === 'orders' ? (
           <DataTable
             rows={filteredOrders} columns={ORDER_COLUMNS} rowKey={(o) => o.id} page={page} pageSize={pageSize} minWidthClass="min-w-[600px]"
-            rowActions={(o) => [{ label: 'Mark Shipped (+Tracking)', icon: 'send', variant: 'success', hidden: o.status !== 'confirmed' && o.status !== 'packing', onClick: () => setShipTarget(o) }]}
+            rowActions={(o) => [
+              { label: 'Inspect Order', icon: 'eye', onClick: () => setInspectOrder(o) },
+              { label: 'Mark Packing', icon: 'package', hidden: o.status !== 'confirmed', onClick: () => statusStepMutation.mutate({ id: o.id, status: 'packing' }) },
+              { label: 'Mark Shipped (+Tracking)', icon: 'send', variant: 'success', hidden: o.status !== 'confirmed' && o.status !== 'packing', onClick: () => setShipTarget(o) },
+              { label: 'Mark Delivered', icon: 'check', variant: 'success', hidden: o.status !== 'shipped', onClick: () => setDeliverTarget(o) },
+            ]}
           />
         ) : (
           <DataTable
             rows={filteredInv} columns={INVENTORY_COLUMNS} rowKey={(i) => i.id} page={page} pageSize={pageSize} minWidthClass="min-w-[600px]"
-            rowActions={(i) => [{ label: 'Add +5 Allocated Stock', icon: 'plus', onClick: () => restockMutation.mutate(i) }]}
+            rowActions={(i) => [{ label: restockMutation.isPending ? 'Updating...' : 'Add +5 Allocated Stock', icon: 'plus', hidden: restockMutation.isPending, onClick: () => restockMutation.mutate(i) }]}
           />
         )}
       </DataTableCard>
 
       <ShipOrderDialog shipTarget={shipTarget} carrier={carrier} trackingNumber={trackingNumber} isPending={shipMutation.isPending} onClose={() => setShipTarget(null)} onChangeCarrier={setCarrier} onChangeTracking={setTrackingNumber} onSubmit={() => shipMutation.mutate()} />
+      <ConfirmDialog
+        open={Boolean(deliverTarget)} onClose={() => setDeliverTarget(null)}
+        onConfirm={() => deliverTarget && statusStepMutation.mutate({ id: deliverTarget.id, status: 'delivered' })}
+        title={`Confirm Delivery · ${deliverTarget?.orderCode ?? ''}`}
+        description="Mark this parcel as delivered and notify the customer?"
+        confirmLabel="Mark Delivered" isPending={statusStepMutation.isPending}
+      />
+      <InspectRecordDialog
+        item={inspectOrder} onClose={() => setInspectOrder(null)} title={(o) => `Order · ${o.orderCode}`}
+        fields={(o) => [
+          { label: 'Order Code', value: o.orderCode, mono: true },
+          { label: 'Customer', value: o.customer?.fullName ?? '—' },
+          { label: 'Carrier', value: o.carrier ?? '—' },
+          { label: 'Tracking', value: o.trackingNumber ?? '—', mono: true },
+          { label: 'Status', value: <StatusBadge status={o.status} /> },
+        ]}
+      />
     </div>
   );
 }

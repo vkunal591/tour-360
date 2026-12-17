@@ -29,6 +29,12 @@ export class FinanceAdminController extends BaseController {
   }
 
   @RequirePermissions(PERMISSIONS.PAYMENT_READ)
+  @Get('admin/payments')
+  listPayments() {
+    return this.financeLedger.listAdminPayments();
+  }
+
+  @RequirePermissions(PERMISSIONS.PAYMENT_READ)
   @Get('admin/commissions')
   listCommissions() {
     return this.financeLedger.listAdminCommissions();

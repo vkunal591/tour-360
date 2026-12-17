@@ -12,6 +12,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { postCreateBranch, postCreateFranchise, postCreateGeoNode, useBranchesQueries } from './branches.api';
 import { BranchRow, EMPTY_BRANCH_FORM, EMPTY_FRANCHISE_FORM, EMPTY_GEO_FORM } from './branches.model';
@@ -21,6 +22,7 @@ import { FranchiseCreateDialog, GeoCreateDialog } from './helpers/GeoFranchiseDi
 
 export function AdminBranchesScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, statusFilter, setStatusFilter, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState({ initialTab: searchParams.get('tab') ?? 'all' });
@@ -34,7 +36,7 @@ export function AdminBranchesScreen() {
   const [geoForm, setGeoForm] = useState(EMPTY_GEO_FORM);
   const [franchiseForm, setFranchiseForm] = useState(EMPTY_FRANCHISE_FORM);
 
-  const { branches, geoNodes, franchises, isLoading } = useBranchesQueries(accessToken);
+  const { branches, geoNodes, franchises, isLoading, error, refetch } = useBranchesQueries(accessToken);
 
   const approveBranchMutation = useToastMutation({
     mutationFn: (branchId: string) => apiClient.post(ENDPOINTS.ADMIN.BRANCH_APPROVE(branchId), {}),
@@ -118,7 +120,7 @@ export function AdminBranchesScreen() {
         searchPlaceholder="Search unit code, name, legal entity, or city..." searchValue={searchQuery} onSearchChange={setSearchQuery}
         dateRange={activeTab === 'geo' ? undefined : dateRange} onDateRangeChange={activeTab === 'geo' ? undefined : setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }}
-        isLoading={isLoading} totalItems={totalItems} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} totalItems={totalItems} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
         filterConfigs={showStatusFilter ? [{ key: 'status', ariaLabel: 'Status filter', value: statusFilter, onChange: setStatusFilter, options: [{ value: 'all', label: 'All Statuses' }, { value: 'approved', label: 'Approved' }, { value: 'pending', label: 'Pending' }, { value: 'suspended', label: 'Suspended' }] }] : undefined}
       >
         {activeTab === 'agreements' ? (

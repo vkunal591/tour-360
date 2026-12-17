@@ -59,7 +59,17 @@ export class CustomersDirectoryService extends BaseService {
         select: { id: true, fullName: true, email: true, phone: true, status: true, createdAtUtc: true },
       }),
       this.prisma.adminStaff.findMany({
-        select: { id: true, fullName: true, email: true, phone: true, orgScopeLevel: true, status: true, createdAtUtc: true },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          orgScopeLevel: true,
+          branchId: true,
+          status: true,
+          createdAtUtc: true,
+          staffRoles: { select: { roleId: true } },
+        },
       }),
       this.prisma.guide.findMany({
         select: { id: true, fullName: true, email: true, phone: true, status: true, verificationStatus: true, createdAtUtc: true },

@@ -76,6 +76,32 @@ export function AuthRouteGuard({
     );
   }
 
+  // Enforce company_owned branch ownership on content submissions
+  if (
+    portal === 'branch' &&
+    pathname.startsWith('/branch-panel/submissions') &&
+    orgScope?.ownershipType !== 'company_owned'
+  ) {
+    return (
+      <div className="mx-auto my-12 max-w-md rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-warning-bg text-warning">
+          <AppIcon name="shieldCheck" size={24} />
+        </div>
+        <h2 className="mt-3 text-base font-bold text-text-primary">Company-Owned Branch Required</h2>
+        <p className="mt-1 text-xs text-text-muted">
+          Catalog content submissions are restricted to company-owned operating branches.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push('/branch-panel')}
+          className="mt-4 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+        >
+          Return to Dashboard
+        </button>
+      </div>
+    );
+  }
+
   // Route-level permission check
   const matchedPrefix = Object.keys(routePermissions)
     .sort((a, b) => b.length - a.length)

@@ -11,9 +11,14 @@ import {
   Prisma,
 } from '@prisma/client';
 import * as crypto from 'crypto';
-import { ERROR_CODES, bookingCreateSchema } from '@tour360/shared-contracts';
+import {
+  DEFAULT_BESPOKE_FORM_CONFIG,
+  ERROR_CODES,
+  bookingCreateSchema,
+} from '@tour360/shared-contracts';
 import { BaseService } from '../../../core/base/base.service';
 import { AuthenticatedPrincipal } from '../../../core/common/decorators/auth.decorators';
+import { getSiteConfig } from '../../../core/common/utils/site-capabilities';
 import { PrismaService } from '../../../core/database/prisma.service';
 import { BookingQuoteService } from './booking-quote.service';
 import { CreateBookingInput } from '../bookings.model';
@@ -41,6 +46,9 @@ export class BookingLifecycleService extends BaseService {
       tourPackageId: pkg.id,
       participantCount: data.participantCount,
       couponCode: data.couponCode,
+      bookingType: data.bookingType,
+      customActivityOptionIds: data.customActivityOptionIds,
+      hasCustomNotes: Boolean(data.customActivities && data.customActivities.length > 0),
     });
     const assignment = await this.quoteService.resolveOperatingBranchAndGuide({
       destinationId: pkg.destinationId,
@@ -49,8 +57,15 @@ export class BookingLifecycleService extends BaseService {
       language: data.language,
     });
 
-    const hasCustomActivities = Boolean(data.customActivities && data.customActivities.length > 0);
-    const initialStatus = hasCustomActivities ? BookingStatus.pending_activity_quote : BookingStatus.awaiting_payment;
+    const siteConfig = await getSiteConfig(this.prisma);
+    const bespoke = siteConfig.bespokeForm ?? DEFAULT_BESPOKE_FORM_CONFIG;
+    const matchedWindow = bespoke.timeWindows.find((w) => w.id === data.timeWindowId);
+    const selectedOptions = (data.customActivityOptionIds ?? [])
+      .map((id) => bespoke.customActivityOptions.find((opt) => opt.id === id && opt.enabled))
+      .filter((opt): opt is NonNullable<typeof opt> => Boolean(opt));
+
+    const hasCustomNotes = Boolean(data.customActivities && data.customActivities.length > 0);
+    const initialStatus = hasCustomNotes ? BookingStatus.pending_activity_quote : BookingStatus.awaiting_payment;
     const bookingCode = `BK-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
     const familyInviteCode = data.bookingType === 'family' ? `FAM-${crypto.randomBytes(3).toString('hex').toUpperCase()}` : null;
 
@@ -69,12 +84,17 @@ export class BookingLifecycleService extends BaseService {
           participantCount: data.participantCount,
           familyInviteCode,
           language: data.language,
+          travelerName: data.travelerName ?? null,
+          pacingStyle: data.pacingStyle ?? null,
+          preferredDateUtc: data.preferredDate ?? null,
+          timeWindowLabel: matchedWindow?.label ?? data.timeWindowId ?? null,
           packageSnapshot: {
             title: pkg.title,
             experienceType: pkg.experienceType,
             durationMinutes: pkg.durationMinutes,
             inclusions: pkg.inclusions,
             cancellationPolicy: pkg.cancellationPolicy,
+            bespokeOptions: selectedOptions.map((o) => ({ id: o.id, label: o.label, extraMinor: o.extraMinor })),
           } as Prisma.InputJsonValue,
           pricingSnapshot: quote as Prisma.InputJsonValue,
           status: initialStatus,
@@ -83,19 +103,20 @@ export class BookingLifecycleService extends BaseService {
         },
       });
 
-      if (hasCustomActivities && data.customActivities) {
-        await tx.activityRequest.createMany({
-          data: data.customActivities.map((act: any) => ({
-            bookingId: booking.id,
-            customerId: principal.userId,
-            branchId: assignment.branchId,
-            description: act.description,
-            feasibilityStatus: ActivityFeasibilityStatus.pending_branch,
-            extraChargeMinor: BigInt(0),
-            currency: pkg.baseCurrency,
-          })),
-        });
-      }
+      const activityRows = [
+        ...(data.customActivities ?? []).map((act: any) => ({
+          bookingId: booking.id, customerId: principal.userId, branchId: assignment.branchId,
+          description: act.description, feasibilityStatus: ActivityFeasibilityStatus.pending_branch,
+          extraChargeMinor: BigInt(0), currency: pkg.baseCurrency,
+        })),
+        ...selectedOptions.map((opt) => ({
+          bookingId: booking.id, customerId: principal.userId, branchId: assignment.branchId,
+          description: `${opt.label} (+bespoke option)`,
+          feasibilityStatus: hasCustomNotes ? ActivityFeasibilityStatus.pending_branch : ActivityFeasibilityStatus.customer_accepted,
+          extraChargeMinor: BigInt(opt.extraMinor), currency: pkg.baseCurrency,
+        })),
+      ];
+      if (activityRows.length > 0) await tx.activityRequest.createMany({ data: activityRows });
       return booking;
     });
   }

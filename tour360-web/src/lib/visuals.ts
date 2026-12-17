@@ -1,5 +1,14 @@
 export function getDestinationVisual(slugOrName?: string): string {
   const s = (slugOrName ?? '').toLowerCase();
+  if (s.includes('nalanda') || s.includes('khandar') || s.includes('mahavihara')) {
+    return '/images/bihar/nalanda-khandar-ruins.jpg';
+  }
+  if (s.includes('rajgir') || s.includes('shanti')) {
+    return '/images/bihar/rajgir-shanti-stupa.jpg';
+  }
+  if (s.includes('pavapuri') || s.includes('jal-mandir') || s.includes('jal mandir')) {
+    return '/images/bihar/pavapuri-jal-mandir.jpg';
+  }
   if (s.includes('taj') || s.includes('mehtab') || s.includes('agra')) {
     return '/images/dest-taj-mahal.jpg';
   }

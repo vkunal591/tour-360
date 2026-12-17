@@ -88,7 +88,7 @@ export function BranchDestChangeDialog({
   onChangeNote: (note: string) => void;
   onSubmit: () => void;
 }) {
-  const destOptions = useMemo(() => destinations.map((d) => ({ value: d.id, label: d.title })), [destinations]);
+  const destOptions = useMemo(() => destinations.map((d) => ({ value: d.id, label: d.name })), [destinations]);
 
   return (
     <FormDialog

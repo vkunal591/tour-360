@@ -175,10 +175,16 @@ export class FinanceLedgerService extends BaseService {
   }
 
   async listAdminPayouts() {
-    const list = await this.prisma.payout.findMany({
+    const list = await this.prisma.payout.findMany({ orderBy: { createdAtUtc: 'desc' }, take: 100 });
+    return list.map((p) => this.serializePayout(p));
+  }
+
+  async listAdminPayments() {
+    const list = await this.prisma.payment.findMany({
+      include: { customer: { select: { fullName: true, email: true } } },
       orderBy: { createdAtUtc: 'desc' },
       take: 100,
     });
-    return list.map((p) => this.serializePayout(p));
+    return list.map((p) => ({ ...p, amountMinor: Number(p.amountMinor) }));
   }
 }

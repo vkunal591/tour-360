@@ -13,6 +13,10 @@ interface PricingConfig {
   defaultPlatformBps: number;
   franchisePlatformBps: number;
   gstPercent: number;
+  gatewayStatus?: {
+    razorpayConfigured: boolean;
+    stripeConfigured: boolean;
+  };
 }
 
 export default function AdminSettingsPage() {
@@ -24,7 +28,7 @@ export default function AdminSettingsPage() {
   const [franchisePlatformBps, setFranchisePlatformBps] = useState(2000);
   const [gstPercent, setGstPercent] = useState(18);
 
-  const { data } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin', 'settings', 'pricing'],
     enabled: Boolean(accessToken),
     queryFn: async () => (await apiClient.get<PricingConfig>(ENDPOINTS.ADMIN.SETTINGS_PRICING)).data,
@@ -65,6 +69,13 @@ export default function AdminSettingsPage() {
           Configure Head Office commission basis points, Razorpay/Stripe gateway routing, and global portal settings.
         </p>
       </div>
+
+      {isError && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs text-danger">
+          <span>Unable to load live pricing config ({getErrorMessage(error)}). Saving is disabled until loaded.</span>
+          <button type="button" onClick={() => void refetch()} className="font-bold underline">Retry</button>
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <form
@@ -118,7 +129,7 @@ export default function AdminSettingsPage() {
           </div>
           <button
             type="submit"
-            disabled={saveMutation.isPending}
+            disabled={saveMutation.isPending || isLoading || isError}
             className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
           >
             {saveMutation.isPending ? 'Saving...' : 'Save Pricing Configuration'}
@@ -133,19 +144,23 @@ export default function AdminSettingsPage() {
             <div>
               <p className="text-sm font-semibold text-text-primary">Razorpay (INR Domestic)</p>
               <p className="text-xs text-text-muted">
-                HMAC-SHA256 webhook verification &amp; idempotent capture active
+                {data?.gatewayStatus?.razorpayConfigured
+                  ? 'HMAC-SHA256 webhook verification & idempotent capture configured'
+                  : 'Webhook/key env secret missing — set RAZORPAY_KEY_SECRET or RAZORPAY_WEBHOOK_SECRET'}
               </p>
             </div>
-            <StatusBadge status="active" />
+            <StatusBadge status={data?.gatewayStatus?.razorpayConfigured ? 'active' : 'pending'} />
           </div>
           <div className="flex items-center justify-between rounded-lg border border-border p-3.5">
             <div>
               <p className="text-sm font-semibold text-text-primary">Stripe (USD / EUR / GBP / JPY)</p>
               <p className="text-xs text-text-muted">
-                Multi-currency minor-unit checkout &amp; refund settlement active
+                {data?.gatewayStatus?.stripeConfigured
+                  ? 'Multi-currency minor-unit checkout & webhook secret configured'
+                  : 'Stripe webhook/API secret missing — set STRIPE_WEBHOOK_SECRET or STRIPE_SECRET_KEY'}
               </p>
             </div>
-            <StatusBadge status="active" />
+            <StatusBadge status={data?.gatewayStatus?.stripeConfigured ? 'active' : 'pending'} />
           </div>
         </div>
       </div>

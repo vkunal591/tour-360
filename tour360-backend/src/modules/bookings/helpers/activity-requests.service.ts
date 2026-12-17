@@ -34,7 +34,8 @@ export class ActivityRequestsService extends BaseService {
     const req = await this.findByIdOrThrow(requestId, {
       notFoundMessage: 'Activity request not found',
     });
-    if (req.branchId !== principal.resolved.orgScope?.branchId) {
+    const isGlobal = principal.resolved.orgScope?.level === 'global';
+    if (!isGlobal && req.branchId !== principal.resolved.orgScope?.branchId) {
       throw new ForbiddenException({
         code: ERROR_CODES.FORBIDDEN_SCOPE,
         message: 'Outside branch scope',

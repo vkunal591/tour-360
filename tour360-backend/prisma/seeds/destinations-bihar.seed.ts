@@ -3,6 +3,30 @@ import { SeededGeo } from './geo.seed';
 export function buildBiharDestinations(geo: SeededGeo) {
   return [
     {
+      slug: 'nalanda-khandar-bihar',
+      name: 'Nalanda Khandar — Ancient Mahavihara Ruins',
+      cityId: geo.nalanda.id,
+      latitude: 25.1357,
+      longitude: 85.4436,
+      categories: ['buddhist_circuit', 'heritage', '360', 'vr_webxr', 'historical_interactive'],
+      summary:
+        'Explore the red-brick monastic ruins (khandar) of ancient Nalanda Mahavihara, including the Great Stupa of Sariputta, lecture courts, and scholar cells across Bihar.',
+      historyTimeline: [
+        { year: '427 CE', event: 'Established under Gupta patronage as a residential monastic university.' },
+        { year: '630 CE', event: 'Documented in detail by the Chinese pilgrim-scholar Xuanzang during peak flourishing.' },
+        { year: '8th–11th c.', event: 'Expanded with grand Pala-era brick stupas, bronze casting ateliers, and library halls.' },
+        { year: '2016', event: 'Inscribed as a UNESCO World Heritage Site (Archaeological Site of Nalanda Mahavihara).' },
+      ],
+      attractions: [
+        'Great Stupa of Sariputta (Temple Site 3)',
+        'Vihara Monastery Rows 1–11',
+        'Ancient Brick Quadrangles & Wells',
+        'Nalanda Archaeological Museum',
+        'Xuanzang Memorial Hall',
+      ],
+      isTrending: true,
+    },
+    {
       slug: 'nalanda-mahavihara-bihar',
       name: 'Nalanda Mahavihara Buddhist University',
       cityId: geo.nalanda.id,

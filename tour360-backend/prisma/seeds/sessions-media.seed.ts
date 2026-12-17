@@ -62,18 +62,6 @@ export async function seedSessionsAndMedia(
     },
   });
 
-  await prisma.mediaAsset.deleteMany({
-    where: {
-      storageKey: {
-        in: [
-          'destinations/nalanda-mahavihara/cover.jpg',
-          'destinations/rajgir-shanti-stupa/cover.jpg',
-          'destinations/rajgir-buddhist-circuit/cover.jpg',
-        ],
-      },
-    },
-  });
-
   let scheduledTajSession = await prisma.tourSession.findFirst({
     where: { tourPackageId: pkgs.tajPkg.id, branchId: branches.agraBranch.id, status: TourSessionStatus.scheduled },
   });

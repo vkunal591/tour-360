@@ -10,7 +10,7 @@ export default function BranchPanelLayout({ children }: { children: React.ReactN
   const user = useAuthStore((s) => s.user);
   const orgScope = useAuthStore((s) => s.orgScope);
   const isGuide = user?.userType === 'guide';
-  const ownershipType = orgScope?.ownershipType ?? 'company_owned';
+  const ownershipType = orgScope?.ownershipType ?? 'franchise';
 
   const navItems = buildBranchNavItems({
     isGuide,
@@ -19,28 +19,28 @@ export default function BranchPanelLayout({ children }: { children: React.ReactN
   });
 
   return (
-    <PortalShell
-      portalTitle="Tour360"
-      portalSubtitle={
-        isGuide
-          ? 'Guide Live Console'
-          : ownershipType === 'franchise'
-            ? 'Franchise Portal'
-            : 'Company Branch Portal'
-      }
-      welcomeText={
-        isGuide
-          ? 'Tour360 Verified Guide Operations Console'
-          : `Tour360 ${
-              ownershipType === 'franchise' ? 'Franchise Operations' : 'Company-Owned Branch'
-            } Console`
-      }
-      navItems={navItems}
-      footerNote={`Scope: ${isGuide ? 'guide' : ownershipType}`}
-    >
-      <AuthRouteGuard portal="branch" routePermissions={BRANCH_ROUTE_PERMISSIONS}>
+    <AuthRouteGuard portal="branch" routePermissions={BRANCH_ROUTE_PERMISSIONS}>
+      <PortalShell
+        portalTitle="Tour360"
+        portalSubtitle={
+          isGuide
+            ? 'Guide Live Console'
+            : ownershipType === 'franchise'
+              ? 'Franchise Portal'
+              : 'Company Branch Portal'
+        }
+        welcomeText={
+          isGuide
+            ? 'Tour360 Verified Guide Operations Console'
+            : `Tour360 ${
+                ownershipType === 'franchise' ? 'Franchise Operations' : 'Company-Owned Branch'
+              } Console`
+        }
+        navItems={navItems}
+        footerNote={`Scope: ${isGuide ? 'guide' : ownershipType}`}
+      >
         {children}
-      </AuthRouteGuard>
-    </PortalShell>
+      </PortalShell>
+    </AuthRouteGuard>
   );
 }

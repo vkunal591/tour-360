@@ -16,14 +16,18 @@ export function buildAdminDonutSlices(
   if (donutFilter === 'By Branch Origin') {
     const grouped = new Map<string, number>();
     for (const b of reportData?.branchBreakdown ?? []) {
+      if (b.currency && b.currency !== primaryCurrency) continue;
       grouped.set(b.ownershipType, (grouped.get(b.ownershipType) ?? 0) + b.grossMinor);
+    }
+    if (grouped.size === 0) {
+      return [{ label: 'No Branch Settlements', value: 1, displayAmount: formatPrice(0, primaryCurrency), percentage: 0, color: '#64748B' }];
     }
     const total = Array.from(grouped.values()).reduce((s, n) => s + n, 0) || 1;
     return Array.from(grouped.entries()).map(([origin, amt], idx) => ({
       label: origin === 'company_owned' ? 'Company Branch' : 'Franchise Unit',
       value: amt || 1,
       displayAmount: formatPrice(amt, primaryCurrency),
-      percentage: Math.round((amt / total) * 1000) / 10,
+      percentage: amt > 0 ? Math.round((amt / total) * 1000) / 10 : 0,
       color: SLICE_COLORS[idx % SLICE_COLORS.length],
     }));
   }
@@ -54,7 +58,16 @@ export function buildAdminTrendPoints(
 ): TrendPoint[] {
   const raw = reportData?.dailyTrend ?? [];
   if (raw.length === 0) return [{ label: 'Today', value: 0, displayValue: formatPrice(0, primaryCurrency) }];
-  const slice = trendTimeframe === 'Last 7 Entries' ? raw.slice(-7) : raw;
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const slice =
+    trendTimeframe === 'Last 7 Days'
+      ? raw.slice(-7)
+      : trendTimeframe === 'This Month'
+        ? (() => {
+            const monthRows = raw.filter((pt) => pt.date.startsWith(currentMonth));
+            return monthRows.length > 0 ? monthRows : raw.slice(-30);
+          })()
+        : raw;
   return slice.map((pt) => ({
     label: pt.date.slice(5),
     value: pt.grossMinor,

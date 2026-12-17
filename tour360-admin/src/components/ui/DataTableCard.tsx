@@ -41,6 +41,8 @@ interface DataTableCardProps {
   onPageChange?: (nextPage: number) => void;
   onPageSizeChange?: (nextSize: number) => void;
   isLoading?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
   emptyTitle?: string;
   emptyDescription?: string;
   footerExtra?: React.ReactNode;
@@ -51,7 +53,7 @@ export function DataTableCard({
   title, subtitle, headerAction, tabs, activeTab, onTabChange,
   searchPlaceholder = 'Search...', searchValue, onSearchChange, filters, filterConfigs,
   dateRange, onDateRangeChange, onReset, totalItems, page = 1, pageSize = 10,
-  onPageChange, onPageSizeChange, isLoading = false,
+  onPageChange, onPageSizeChange, isLoading = false, errorMessage, onRetry,
   emptyTitle = 'No matching records found',
   emptyDescription = 'Try adjusting your search keywords, status filters, or date range.',
   footerExtra, children,
@@ -65,8 +67,8 @@ export function DataTableCard({
   const safePage = Math.min(Math.max(1, page), totalPages);
 
   useEffect(() => {
-    if (onPageChange && page > totalPages) onPageChange(totalPages);
-  }, [page, totalPages, onPageChange]);
+    if (!isLoading && !errorMessage && onPageChange && page > totalPages) onPageChange(totalPages);
+  }, [isLoading, errorMessage, page, totalPages, onPageChange]);
 
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
@@ -91,13 +93,15 @@ export function DataTableCard({
         </div>
 
         {tabs && tabs.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5 overflow-x-auto rounded-xl bg-subtle p-1">
+          <div role="tablist" className="mt-3 flex gap-1.5 overflow-x-auto rounded-xl bg-subtle p-1">
             {tabs.map((tab) => {
               const active = tab.key === activeTab;
               return (
                 <button
                   key={tab.key}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => { onTabChange?.(tab.key); onPageChange?.(1); }}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                     active ? 'bg-surface text-primary shadow-sm ring-1 ring-border' : 'text-text-muted hover:text-text-primary'
@@ -134,6 +138,24 @@ export function DataTableCard({
               <div className="ml-auto h-3.5 w-16 animate-pulse rounded bg-elevated" />
             </div>
           ))}
+        </div>
+      ) : errorMessage ? (
+        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-bg text-danger ring-1 ring-danger/20">
+            <AppIcon name="alertTriangle" size={20} />
+          </div>
+          <p className="mt-3 text-sm font-bold text-text-primary">Failed to load data</p>
+          <p className="mt-1 max-w-md text-xs leading-relaxed text-danger">{errorMessage}</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-danger/30 bg-danger-bg px-3.5 py-2 text-xs font-bold text-danger transition hover:opacity-90"
+            >
+              <AppIcon name="rotateCcw" size={13} />
+              <span>Try Again</span>
+            </button>
+          )}
         </div>
       ) : totalItems !== undefined && totalItems === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-14 text-center">

@@ -14,6 +14,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { useAdminCustomersQueries } from './users.api';
@@ -39,6 +40,7 @@ const CUSTOMER_COLUMNS: DataTableColumn<CustomerRow>[] = [
 
 export function AdminCustomersScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const pushToast = useToastStore((s) => s.pushToast);
   const queryClient = useQueryClient();
 
@@ -46,7 +48,7 @@ export function AdminCustomersScreen() {
   const [inspectId, setInspectId] = useState<string | null>(null);
   const [statusTarget, setStatusTarget] = useState<{ customer: CustomerRow; nextStatus: 'active' | 'suspended' } | null>(null);
 
-  const { customers, isLoading, customerDetail, loadingDetail } = useAdminCustomersQueries(accessToken, inspectId);
+  const { customers, isLoading, error, refetch, customerDetail, loadingDetail } = useAdminCustomersQueries(accessToken, inspectId);
 
   const statusMutation = useToastMutation({
     mutationFn: async (params: { id: string; status: 'active' | 'suspended' }) => {
@@ -69,6 +71,8 @@ export function AdminCustomersScreen() {
   const activeCount = customers.filter((c) => c.status === 'active').length;
   const suspendedCount = customers.filter((c) => c.status === 'suspended').length;
   const totalBookings = customers.reduce((sum, c) => sum + (c._count?.bookings ?? 0), 0);
+  const totalOrders = customers.reduce((sum, c) => sum + (c._count?.orders ?? 0), 0);
+  const totalTickets = customers.reduce((sum, c) => sum + (c._count?.supportTickets ?? 0), 0);
 
   return (
     <div className="space-y-6">
@@ -86,8 +90,8 @@ export function AdminCustomersScreen() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiStatCard title="Registered Customers" value={String(customers.length)} deltaText="All traveler accounts" icon="users" variant="blue" />
         <KpiStatCard title="Active Travelers" value={String(activeCount)} deltaText={`${suspendedCount} suspended`} icon="check" variant="green" />
-        <KpiStatCard title="Total Bookings Placed" value={String(totalBookings)} deltaText="Across all tours" icon="calendar" variant="purple" />
-        <KpiStatCard title="Lifetime Customer Value" value="₹0" deltaText="Marketplace revenue" icon="indianRupee" variant="amber" />
+        <KpiStatCard title="Total Bookings Placed" value={String(totalBookings)} deltaText={`${totalOrders} orders placed`} icon="calendar" variant="purple" />
+        <KpiStatCard title="Support Tickets Logged" value={String(totalTickets)} deltaText="Traveler help desk" icon="headphones" variant="amber" />
       </div>
 
       <DataTableCard
@@ -96,7 +100,7 @@ export function AdminCustomersScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchValue={searchQuery} onSearchChange={setSearchQuery}
         searchPlaceholder="Search customer name, email, or phone..." dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
-        isLoading={isLoading} emptyTitle="No customers found" emptyDescription="No registered customer profiles match your current filter."
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} emptyTitle="No customers found" emptyDescription="No registered customer profiles match your current filter."
       >
         <DataTable
           rows={filtered} columns={CUSTOMER_COLUMNS} rowKey={(c) => c.id} page={page} pageSize={pageSize} minWidthClass="min-w-[720px]"

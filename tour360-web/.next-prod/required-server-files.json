@@ -104,7 +104,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "D:\\Development\\Own_Projects\\Tour360\\tour360-web",
+    "outputFileTracingRoot": "/Users/HOMOTOZ PVT. LTD./Desktop/Development/tempdev/GitHub/tour-360/tour360-web",
     "experimental": {
       "useSkewCookie": false,
       "cacheLife": {
@@ -163,7 +163,7 @@
       "middlewarePrefetch": "flexible",
       "optimisticClientCache": true,
       "manualClientBasePath": false,
-      "cpus": 15,
+      "cpus": 7,
       "memoryBasedWorkersCount": false,
       "imgOptConcurrency": null,
       "imgOptTimeoutInSeconds": 7,
@@ -296,32 +296,32 @@
       "@tour360/shared-contracts"
     ],
     "turbopack": {
-      "root": "D:\\Development\\Own_Projects\\Tour360\\tour360-web"
+      "root": "/Users/HOMOTOZ PVT. LTD./Desktop/Development/tempdev/GitHub/tour-360/tour360-web"
     }
   },
-  "appDir": "D:\\Development\\Own_Projects\\Tour360\\tour360-web",
+  "appDir": "/Users/HOMOTOZ PVT. LTD./Desktop/Development/tempdev/GitHub/tour-360/tour360-web",
   "relativeAppDir": "",
   "files": [
-    ".next-prod\\routes-manifest.json",
-    ".next-prod\\server\\pages-manifest.json",
-    ".next-prod\\build-manifest.json",
-    ".next-prod\\prerender-manifest.json",
-    ".next-prod\\server\\functions-config-manifest.json",
-    ".next-prod\\server\\middleware-manifest.json",
-    ".next-prod\\server\\middleware-build-manifest.js",
-    ".next-prod\\server\\middleware-react-loadable-manifest.js",
-    ".next-prod\\react-loadable-manifest.json",
-    ".next-prod\\server\\app-paths-manifest.json",
-    ".next-prod\\app-path-routes-manifest.json",
-    ".next-prod\\app-build-manifest.json",
-    ".next-prod\\server\\server-reference-manifest.js",
-    ".next-prod\\server\\server-reference-manifest.json",
-    ".next-prod\\BUILD_ID",
-    ".next-prod\\server\\next-font-manifest.js",
-    ".next-prod\\server\\next-font-manifest.json",
-    ".next-prod\\required-server-files.json"
+    ".next-prod/routes-manifest.json",
+    ".next-prod/server/pages-manifest.json",
+    ".next-prod/build-manifest.json",
+    ".next-prod/prerender-manifest.json",
+    ".next-prod/server/functions-config-manifest.json",
+    ".next-prod/server/middleware-manifest.json",
+    ".next-prod/server/middleware-build-manifest.js",
+    ".next-prod/server/middleware-react-loadable-manifest.js",
+    ".next-prod/react-loadable-manifest.json",
+    ".next-prod/server/app-paths-manifest.json",
+    ".next-prod/app-path-routes-manifest.json",
+    ".next-prod/app-build-manifest.json",
+    ".next-prod/server/server-reference-manifest.js",
+    ".next-prod/server/server-reference-manifest.json",
+    ".next-prod/BUILD_ID",
+    ".next-prod/server/next-font-manifest.js",
+    ".next-prod/server/next-font-manifest.json",
+    ".next-prod/required-server-files.json"
   ],
   "ignore": [
-    "node_modules\\next\\dist\\compiled\\@ampproject\\toolbox-optimizer\\**\\*"
+    "node_modules/next/dist/compiled/@ampproject/toolbox-optimizer/**/*"
   ]
 }

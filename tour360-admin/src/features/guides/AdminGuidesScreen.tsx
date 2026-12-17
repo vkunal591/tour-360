@@ -48,7 +48,7 @@ const ADMIN_GUIDE_COLUMNS: DataTableColumn<GuideRecord>[] = [
 ];
 
 export function AdminGuidesScreen() {
-  const { t } = useAppTranslation();
+  const { t, getErrorMessage } = useAppTranslation();
   const searchParams = useSearchParams();
   const initialStatus = searchParams.get('status') ?? 'all';
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -63,7 +63,7 @@ export function AdminGuidesScreen() {
     if (param) { setActiveTab(param); setPage(1); }
   }, [searchParams, setActiveTab, setPage]);
 
-  const { guides, isLoading, branches } = useAdminGuidesQueries(accessToken);
+  const { guides, isLoading, error, refetch, branches } = useAdminGuidesQueries(accessToken);
 
   const verifyMutation = useToastMutation({
     mutationFn: ({ id, status }: { id: string; status: 'verified' | 'rejected' | 'suspended' }) =>
@@ -119,7 +119,8 @@ export function AdminGuidesScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchValue={searchQuery} onSearchChange={setSearchQuery}
         searchPlaceholder="Search guide name, email, category, or branch..." dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
-        isLoading={isLoading} emptyTitle="No guides found" emptyDescription="Onboard a new guide or clear active search filters."
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
+        emptyTitle="No guides found" emptyDescription="Onboard a new guide or clear active search filters."
       >
         <DataTable
           rows={filtered}

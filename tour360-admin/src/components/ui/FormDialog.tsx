@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useId } from 'react';
 import { AdminIconName } from './AppIcon';
 import { AppButton } from './AppButton';
 import { DialogSize, DialogVariant, ResponsiveDialog } from './ResponsiveDialog';
@@ -40,6 +40,8 @@ export function FormDialog({
   onSubmit,
   children,
 }: FormDialogProps) {
+  const formId = useId();
+
   return (
     <ResponsiveDialog
       open={open}
@@ -49,24 +51,35 @@ export function FormDialog({
       icon={icon}
       size={size}
       variant={variant}
+      closeDisabled={isPending}
       footer={
         <>
           <AppButton variant="secondary" disabled={isPending} onClick={onClose}>
             {cancelLabel}
           </AppButton>
           <AppButton
+            type="submit"
+            form={formId}
             variant={submitVariant}
             loading={isPending}
             loadingLabel={pendingLabel}
             disabled={submitDisabled}
-            onClick={onSubmit}
           >
             {submitLabel}
           </AppButton>
         </>
       }
     >
-      <div className="space-y-4 text-[13px]">{children}</div>
+      <form
+        id={formId}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!isPending && !submitDisabled) onSubmit();
+        }}
+        className="space-y-4 text-[13px]"
+      >
+        {children}
+      </form>
     </ResponsiveDialog>
   );
 }

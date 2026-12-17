@@ -14,6 +14,7 @@ export interface SidebarChildItem {
   label: string;
   href: string;
   permission?: PermissionKey;
+  permissions?: PermissionKey[];
 }
 
 export interface SidebarNavItem {
@@ -23,6 +24,7 @@ export interface SidebarNavItem {
   sectionLabel?: string;
   href?: string;
   permission?: PermissionKey;
+  permissions?: PermissionKey[];
   defaultOpen?: boolean;
   children?: SidebarChildItem[];
 }

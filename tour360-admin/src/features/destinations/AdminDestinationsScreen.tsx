@@ -53,7 +53,7 @@ export function AdminDestinationsScreen() {
   const [packageFiles, setPackageFiles] = useState<File[]>([]);
   const [uploadState, setUploadState] = useState<{ current: number; total: number } | null>(null);
 
-  const { destinations, packages, sessions, changeRequests, geoNodes, branches, guides, isLoading } = useDestinationsCatalogQueries(accessToken);
+  const { destinations, packages, sessions, changeRequests, geoNodes, branches, guides, isLoading, error, refetch } = useDestinationsCatalogQueries(accessToken);
 
   const saveDestinationMutation = useToastMutation({
     mutationFn: async () => {
@@ -135,7 +135,17 @@ export function AdminDestinationsScreen() {
     rows: packages, searchQuery, getSearchValues: (p) => [p.title, p.destination?.name],
     predicate: (p) => statusFilter === 'all' || p.approvalStatus === statusFilter,
   }, [statusFilter]);
-  const totalItems = activeTab === 'packages' ? filteredPackages.length : activeTab === 'sessions' ? sessions.length : activeTab === 'change_requests' ? changeRequests.length : filteredDests.length;
+  const filteredSessions = useFilteredRows({
+    rows: sessions, searchQuery, dateRange, getDate: (s) => s.startAtUtc,
+    getSearchValues: (s) => [s.tourPackage?.title, s.branch?.name, s.branch?.branchCode, s.guide?.fullName],
+    predicate: (s) => statusFilter === 'all' || s.status === statusFilter,
+  }, [statusFilter]);
+  const filteredRequests = useFilteredRows({
+    rows: changeRequests, searchQuery, dateRange, getDate: (r) => r.createdAtUtc,
+    getSearchValues: (r) => [r.destination?.name, r.branch?.name, r.branch?.branchCode],
+    predicate: (r) => statusFilter === 'all' || r.status === statusFilter,
+  }, [statusFilter]);
+  const totalItems = activeTab === 'packages' ? filteredPackages.length : activeTab === 'sessions' ? filteredSessions.length : activeTab === 'change_requests' ? filteredRequests.length : filteredDests.length;
 
   return (
     <div className="space-y-5">
@@ -157,12 +167,12 @@ export function AdminDestinationsScreen() {
         tabs={[{ key: 'destinations', label: 'Destinations', badgeCount: destinations.length }, { key: 'packages', label: 'Packages', badgeCount: packages.length }, { key: 'sessions', label: 'Schedule slots', badgeCount: sessions.length }, { key: 'change_requests', label: 'Requests', badgeCount: changeRequests.filter((c) => c.status === 'pending').length }]}
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder={`Search ${activeTab === 'packages' ? 'package' : activeTab === 'sessions' ? 'session' : 'destination'}...`} searchValue={searchQuery} onSearchChange={setSearchQuery}
         filterConfigs={[{ key: 'status', ariaLabel: 'Filter by status', value: statusFilter, onChange: setStatusFilter, options: [{ value: 'all', label: 'All statuses' }, { value: 'draft', label: 'Draft' }, { value: 'pending_approval', label: 'Pending review' }, { value: 'approved', label: 'Approved' }, { value: 'published', label: 'Published' }, { value: 'rejected', label: 'Rejected' }] }]}
-        dateRange={activeTab === 'destinations' ? dateRange : undefined} onDateRangeChange={activeTab === 'destinations' ? setDateRange : undefined}
-        onReset={() => { setActiveTab('destinations'); resetFilters(); }} isLoading={isLoading} totalItems={totalItems} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+        dateRange={activeTab === 'packages' ? undefined : dateRange} onDateRangeChange={activeTab === 'packages' ? undefined : setDateRange}
+        onReset={() => { setActiveTab('destinations'); resetFilters(); }} isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} totalItems={totalItems} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >
         {activeTab === 'packages' ? <PackagesTabTable rows={filteredPackages} page={page} pageSize={pageSize} onInspect={openRemoteDetail} onEdit={openPackageEditor} onToggleStatus={(id, status) => statusMutation.mutate({ kind: 'package', id, status })} onDelete={(id, label) => setDeleteTarget({ kind: 'package', id, label })} />
-          : activeTab === 'sessions' ? <SessionsTabTable rows={sessions} page={page} pageSize={pageSize} onInspect={openRemoteDetail} onEdit={(s) => { setEditingSessionId(s.id); setSesForm({ packageId: s.tourPackage?.id ?? '', branchId: s.branchId ?? '', guideId: s.guideId ?? '', capacity: String(s.capacityTotal), startLocalIso: toLocalDateTimeInput(new Date(s.startAtUtc)) }); setDialogMode('session'); }} onCancel={(id) => cancelSessionMutation.mutate(id)} onDelete={(id, label) => setDeleteTarget({ kind: 'session', id, label })} />
-          : activeTab === 'change_requests' ? <ChangeRequestsTabTable rows={changeRequests} page={page} pageSize={pageSize} onReview={(id, label, decision) => setReviewTarget({ id, label, decision })} />
+          : activeTab === 'sessions' ? <SessionsTabTable rows={filteredSessions} page={page} pageSize={pageSize} onInspect={openRemoteDetail} onEdit={(s) => { setEditingSessionId(s.id); setSesForm({ packageId: s.tourPackage?.id ?? '', branchId: s.branchId ?? '', guideId: s.guideId ?? '', capacity: String(s.capacityTotal), startLocalIso: toLocalDateTimeInput(new Date(s.startAtUtc)) }); setDialogMode('session'); }} onCancel={(id) => cancelSessionMutation.mutate(id)} onDelete={(id, label) => setDeleteTarget({ kind: 'session', id, label })} />
+          : activeTab === 'change_requests' ? <ChangeRequestsTabTable rows={filteredRequests} page={page} pageSize={pageSize} onReview={(id, label, decision) => setReviewTarget({ id, label, decision })} />
           : <DestinationsTabTable rows={filteredDests} page={page} pageSize={pageSize} onInspect={openRemoteDetail} onEdit={openDestinationEditor} onToggleStatus={(id, status) => statusMutation.mutate({ kind: 'destination', id, status })} onDelete={(id, label) => setDeleteTarget({ kind: 'destination', id, label })} onCreatePackage={(destId) => { setEditingId(null); setPkgForm(createEmptyPackageForm(destId)); setPackageFiles([]); setDialogMode('package'); }} />}
       </DataTableCard>
 

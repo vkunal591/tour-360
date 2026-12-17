@@ -47,6 +47,10 @@ model Booking {
   participantCount Int           @map("participant_count")
   familyInviteCode String?       @map("family_invite_code")
   language         String
+  travelerName     String?       @map("traveler_name")
+  pacingStyle      String?       @map("pacing_style")
+  preferredDateUtc String?       @map("preferred_date_utc")
+  timeWindowLabel  String?       @map("time_window_label")
   packageSnapshot  Json          @map("package_snapshot")
   pricingSnapshot  Json          @map("pricing_snapshot")
   status           BookingStatus @default(draft)

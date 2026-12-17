@@ -34,7 +34,7 @@ const ORDER_COLUMNS: DataTableColumn<AdminOrderRow>[] = [
 ];
 
 export function AdminMarketplaceScreen() {
-  const { formatPrice } = useAppTranslation();
+  const { formatPrice, getErrorMessage } = useAppTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
   const pushToast = useToastStore((s) => s.pushToast);
   const searchParams = useSearchParams();
@@ -52,14 +52,20 @@ export function AdminMarketplaceScreen() {
     setPage(1);
   }, [searchParams, setActiveTab, setPage]);
 
-  const { products, loadingProds, orders, loadingOrders, destinations, branches } = useAdminMarketplaceQueries(accessToken);
+  const { products, loadingProds, productsError, refetchProducts, orders, loadingOrders, ordersError, refetchOrders, destinations, branches } =
+    useAdminMarketplaceQueries(accessToken);
 
   const allocateMutation = useToastMutation({
     mutationFn: () => apiClient.post(ENDPOINTS.ADMIN.INVENTORY_ALLOCATE, {
       branchId: stockForm.branchId || branches[0]?.id, productId: stockForm.productId || products[0]?.id,
       variantId: stockForm.variantId.trim() || 'default', allocatedQty: stockForm.allocatedQty, fulfilmentCountries: ['IN', 'US', 'GB'],
     }),
-    onSuccess: () => { setDialogMode('none'); pushToast({ variant: 'success', message: `Allocated ${stockForm.allocatedQty} units to branch.` }); },
+    invalidateKeys: [['admin', 'products'], ['branch', 'inventory']],
+    onSuccess: () => {
+      setDialogMode('none');
+      pushToast({ variant: 'success', message: `Allocated ${stockForm.allocatedQty} units to branch.` });
+      setStockForm(EMPTY_ALLOCATE_STOCK_FORM);
+    },
   });
 
   const createProductMutation = useToastMutation({
@@ -104,6 +110,12 @@ export function AdminMarketplaceScreen() {
         searchValue={searchQuery} onSearchChange={setSearchQuery}
         dateRange={activeTab === 'orders' ? dateRange : undefined} onDateRangeChange={activeTab === 'orders' ? setDateRange : undefined}
         onReset={resetFilters} isLoading={activeTab === 'products' ? loadingProds : loadingOrders}
+        errorMessage={
+          activeTab === 'products'
+            ? (productsError ? getErrorMessage(productsError) : null)
+            : (ordersError ? getErrorMessage(ordersError) : null)
+        }
+        onRetry={() => { void (activeTab === 'products' ? refetchProducts() : refetchOrders()); }}
         totalItems={activeTab === 'products' ? filteredProducts.length : filteredOrders.length}
         page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >

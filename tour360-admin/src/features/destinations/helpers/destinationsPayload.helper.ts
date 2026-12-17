@@ -82,6 +82,9 @@ export function buildSessionPayload(
 ) {
   const pkg = packages.find((p) => p.id === form.packageId) ?? packages[0];
   const start = new Date(form.startLocalIso);
+  if (!form.startLocalIso || Number.isNaN(start.getTime())) {
+    throw new Error('Please select a valid session start date and time.');
+  }
   return {
     tourPackageId: pkg?.id,
     destinationId: pkg?.destinationId,

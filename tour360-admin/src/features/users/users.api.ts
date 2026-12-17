@@ -27,6 +27,8 @@ export function useAdminCustomersQueries(accessToken: string | null, inspectId: 
   return {
     customers: customersQuery.data ?? [],
     isLoading: customersQuery.isLoading,
+    error: customersQuery.isError ? customersQuery.error : null,
+    refetch: customersQuery.refetch,
     customerDetail: detailQuery.data,
     loadingDetail: detailQuery.isLoading,
   };
@@ -56,6 +58,8 @@ export function useAdminUsersDirectoryQueries(accessToken: string | null) {
   return {
     users: usersQuery.data ?? [],
     isLoading: usersQuery.isLoading,
+    error: usersQuery.isError ? usersQuery.error : null,
+    refetch: usersQuery.refetch,
     roles: rolesQuery.data ?? [],
     branches: branchesQuery.data ?? [],
   };
@@ -71,5 +75,7 @@ export function useAdminRolesQuery(accessToken: string | null) {
   return {
     liveRoles: query.data ?? [],
     isLoading: query.isLoading,
+    error: query.isError ? query.error : null,
+    refetch: query.refetch,
   };
 }

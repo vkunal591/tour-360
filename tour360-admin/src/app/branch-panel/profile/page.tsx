@@ -36,10 +36,10 @@ interface BranchProfilePayload {
 }
 
 export default function BranchProfilePage() {
-  const { formatPrice } = useAppTranslation();
+  const { formatPrice, getErrorMessage } = useAppTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
 
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['branch', 'profile'],
     enabled: Boolean(accessToken),
     queryFn: async () => (await apiClient.get<BranchProfilePayload>(ENDPOINTS.BRANCH.PROFILE)).data,
@@ -50,6 +50,18 @@ export default function BranchProfilePage() {
       <div className="space-y-4">
         <div className="h-24 animate-pulse rounded-xl bg-surface" />
         <div className="h-64 animate-pulse rounded-xl bg-surface" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="rounded-xl border border-danger/30 bg-danger-bg p-6 text-center text-xs text-danger">
+        <p className="font-bold">Failed to load branch profile</p>
+        <p className="mt-1">{getErrorMessage(error)}</p>
+        <button type="button" onClick={() => void refetch()} className="mt-3 font-bold underline">
+          Retry
+        </button>
       </div>
     );
   }

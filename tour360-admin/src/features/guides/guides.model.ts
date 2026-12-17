@@ -33,7 +33,7 @@ export interface GuideBranchOption {
 
 export interface GuideDestinationOption {
   id: string;
-  title: string;
+  name: string;
 }
 
 export interface AdminGuideOnboardForm {

@@ -128,7 +128,7 @@ export function AllocateStockDialog({
       fields={fields}
       submitLabel="Allocate Units"
       isPending={isPending}
-      submitDisabled={branches.length === 0 || products.length === 0}
+      submitDisabled={branches.length === 0 || products.length === 0 || !Number.isFinite(form.allocatedQty) || form.allocatedQty < 1}
       onChange={onChange}
       onSubmit={onSubmit}
     />

@@ -16,5 +16,7 @@ export function useQualityScorecardsQuery(accessToken: string | null) {
   return {
     branches: query.data?.branches ?? [],
     isLoading: query.isLoading,
+    error: query.isError ? query.error : null,
+    refetch: query.refetch,
   };
 }

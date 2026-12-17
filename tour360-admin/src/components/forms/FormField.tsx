@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Control,
   Controller,
@@ -129,40 +129,54 @@ interface MoneyInputFieldProps<T extends FieldValues> {
   required?: boolean;
 }
 
+function MoneyControlledInput({
+  value, currency, error, onChange, onBlur,
+}: {
+  value: unknown;
+  currency: CurrencyCode;
+  error?: FieldError;
+  onChange: (minor: number) => void;
+  onBlur: () => void;
+}) {
+  const formatted = typeof value === 'number' ? toMajorUnitsString(value, currency) : '';
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState(formatted);
+
+  useEffect(() => {
+    if (!focused) setDraft(formatted);
+  }, [formatted, focused]);
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={draft}
+      onFocus={() => setFocused(true)}
+      onChange={(e) => { setDraft(e.target.value); onChange(toMinorUnits(e.target.value, currency)); }}
+      onBlur={() => {
+        setFocused(false);
+        const minor = toMinorUnits(draft, currency);
+        onChange(minor);
+        setDraft(toMajorUnitsString(minor, currency));
+        onBlur();
+      }}
+      placeholder="0.00"
+      aria-invalid={Boolean(error)}
+      className={`w-full rounded-xl border bg-subtle px-3.5 py-2.5 font-mono text-[13px] text-text-primary outline-none transition focus:bg-surface focus:ring-4 focus:ring-primary/10 ${error ? 'border-danger' : 'border-border focus:border-primary'}`}
+    />
+  );
+}
+
 export function MoneyInputField<T extends FieldValues>({
-  control,
-  name,
-  label,
-  currency,
-  error,
-  required,
+  control, name, label, currency, error, required,
 }: MoneyInputFieldProps<T>) {
   return (
-    <FormFieldWrapper
-      label={`${label} (${currency})`}
-      error={error}
-      required={required}
-      helperText="Stored safely as integer minor units"
-    >
+    <FormFieldWrapper label={`${label} (${currency})`} error={error} required={required} helperText="Stored safely as integer minor units">
       <Controller
         control={control}
         name={name}
         render={({ field }) => (
-          <input
-            type="text"
-            inputMode="decimal"
-            defaultValue={
-              typeof field.value === 'number' ? toMajorUnitsString(field.value, currency) : ''
-            }
-            onBlur={(e) => {
-              field.onChange(toMinorUnits(e.target.value, currency));
-              field.onBlur();
-            }}
-            placeholder="0.00"
-            className={`w-full rounded-xl border bg-subtle px-3.5 py-2.5 font-mono text-[13px] text-text-primary outline-none transition focus:bg-surface focus:ring-4 focus:ring-primary/10 ${
-              error ? 'border-danger' : 'border-border focus:border-primary'
-            }`}
-          />
+          <MoneyControlledInput value={field.value} currency={currency} error={error} onChange={(minor) => field.onChange(minor)} onBlur={field.onBlur} />
         )}
       />
     </FormFieldWrapper>

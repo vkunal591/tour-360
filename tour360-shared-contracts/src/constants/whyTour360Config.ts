@@ -1,0 +1,85 @@
+import type { WhyTour360Config } from '../types/api';
+
+export const DEFAULT_WHY_TOUR360_CONFIG: WhyTour360Config = {
+  enabled: true,
+  heading: 'Built For Live Global Exploration',
+  subtitle:
+    'Interactive 360° monument walks, WebXR VR headsets, regional historians, and destination-linked artisan guilds.',
+  cards: [
+    {
+      id: 'why-live-360',
+      eyebrow: '8K Live Panorama · Nalanda & Agra',
+      title: 'Live 360° Guided Monument Walks',
+      description:
+        'Look freely across 360° spherical vistas of ancient Nalanda Khandar ruins and Agra courtyards while conversing live with on-site scholar guides.',
+      imageUrl: '/images/bihar/nalanda-khandar-ruins.jpg',
+      altText: 'Nalanda Khandar ancient red brick ruins in warm morning sunlight',
+      icon: 'video360',
+      ctaLabel: 'Explore Live 360°',
+      ctaHref: '/destinations?format=360',
+      featureKey: 'live360',
+      enabled: true,
+      sortOrder: 0,
+    },
+    {
+      id: 'why-verified-branches',
+      eyebrow: 'Regional Hubs · India, Italy & Japan',
+      title: 'Verified Local Branches & Scholars',
+      description:
+        'Every broadcast originates from an audited city branch with bilingual historians, curated timelines, and real-time time-zone coordination.',
+      imageUrl: '/images/dest-taj-mahal.jpg',
+      altText: 'Taj Mahal marble domes framed at sunrise in Agra',
+      icon: 'mapPin',
+      ctaLabel: 'Browse Destinations',
+      ctaHref: '/destinations',
+      featureKey: 'destinationDiscovery',
+      enabled: true,
+      sortOrder: 1,
+    },
+    {
+      id: 'why-webxr-vr',
+      eyebrow: 'Headset Ready · Historical Reconstruction',
+      title: 'WebXR VR & 3D Eras On Demand',
+      description:
+        'Switch between live panoramic rooms and interactive 3D architectural reconstructions directly inside any browser or WebXR headset.',
+      imageUrl: '/images/bento-vr-guide.jpg',
+      altText: 'Traveler exploring virtual monument scenes using a VR headset',
+      icon: 'vrHeadset',
+      ctaLabel: 'Try WebXR VR',
+      ctaHref: '/destinations?format=vr_webxr',
+      featureKey: 'webxrVr',
+      enabled: true,
+      sortOrder: 2,
+    },
+    {
+      id: 'why-artisan-crafts',
+      eyebrow: 'Direct Provenance · Place-Linked Guilds',
+      title: 'Authentic Regional Artisan Keepsakes',
+      description:
+        'Order hand-carved Bihar terracotta stupas, marble Pietra Dura inlays, and Bhagalpur tussar textiles shipped straight from destination branches.',
+      imageUrl: '/images/craft-marble.jpg',
+      altText: 'Handcrafted stone inlay artisan keepsake',
+      icon: 'award',
+      ctaLabel: 'Visit Marketplace',
+      ctaHref: '/marketplace',
+      featureKey: 'marketplace',
+      enabled: true,
+      sortOrder: 3,
+    },
+    {
+      id: 'why-bespoke-studio',
+      eyebrow: 'Private & Scholar Concierge',
+      title: 'Custom Pacing, Windows & Focus Requests',
+      description:
+        'Tailor your private, family, or school group session with sunrise camera framing, dual-language decks, and extended curator Q&A.',
+      imageUrl: '/images/bihar/pavapuri-jal-mandir.jpg',
+      altText: 'Pavapuri Jal Mandir white marble lotus lake temple in Bihar',
+      icon: 'sparkles',
+      ctaLabel: 'Plan Custom Tour',
+      ctaHref: '/bookings/new',
+      featureKey: 'tourBookings',
+      enabled: true,
+      sortOrder: 4,
+    },
+  ],
+};

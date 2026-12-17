@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppButton } from './AppButton';
 import { AppIcon } from './AppIcon';
 import { ResponsiveDialog } from './ResponsiveDialog';
@@ -34,9 +34,12 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const [note, setNote] = useState('');
 
+  useEffect(() => {
+    if (!open) setNote('');
+  }, [open]);
+
   const handleClose = () => {
-    setNote('');
-    onClose();
+    if (!isPending) onClose();
   };
 
   const haloClasses =
@@ -52,6 +55,7 @@ export function ConfirmDialog({
       onClose={handleClose}
       title={title}
       size="sm"
+      closeDisabled={isPending}
       footer={
         <>
           <AppButton variant="secondary" disabled={isPending} onClick={handleClose}>
@@ -64,7 +68,6 @@ export function ConfirmDialog({
             disabled={requireNote && note.trim().length < 3}
             onClick={() => {
               const trimmed = note.trim();
-              setNote('');
               onConfirm(trimmed || undefined);
             }}
           >

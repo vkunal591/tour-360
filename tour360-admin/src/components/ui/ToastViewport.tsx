@@ -24,14 +24,13 @@ export function ToastViewport() {
   const { toasts, dismissToast } = useToastStore();
 
   return (
-    <div
-      aria-live="polite"
-      className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
-    >
+    <div className="pointer-events-none fixed bottom-4 right-4 z-[70] flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0">
       <AnimatePresence>
         {toasts.map((toast) => (
           <motion.div
             key={toast.id}
+            role={toast.variant === 'error' ? 'alert' : 'status'}
+            aria-live={toast.variant === 'error' ? 'assertive' : 'polite'}
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
@@ -44,6 +43,7 @@ export function ToastViewport() {
             </div>
             <button
               type="button"
+              aria-label="Dismiss notification"
               onClick={() => dismissToast(toast.id)}
               className="text-xs opacity-70 hover:opacity-100"
             >

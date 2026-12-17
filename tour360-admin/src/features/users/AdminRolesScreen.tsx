@@ -23,9 +23,9 @@ import { RolePermissionsMatrix } from './helpers/RolePermissionsMatrix';
 import { RoleSidebar } from './helpers/RoleSidebar';
 
 export function AdminRolesScreen() {
-  const { t } = useAppTranslation();
+  const { t, getErrorMessage } = useAppTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
-  const { liveRoles, isLoading } = useAdminRolesQuery(accessToken);
+  const { liveRoles, isLoading, error, refetch } = useAdminRolesQuery(accessToken);
 
   const [roles, setRoles] = useState<AdminRoleRecord[]>([]);
   const [selectedRoleId, setSelectedRoleId] = useState<string>('');
@@ -90,6 +90,13 @@ export function AdminRolesScreen() {
         <h1 className="text-lg font-bold text-text-primary sm:text-xl">{t('admin.rolesPermissions')}</h1>
         <p className="text-xs text-text-muted">Create custom roles and toggle granular API capability permissions dynamically. Saved changes invalidate Redis caches immediately.</p>
       </div>
+
+      {error && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs text-danger">
+          <span>{getErrorMessage(error)}</span>
+          <button type="button" onClick={() => void refetch()} className="font-bold underline">Retry</button>
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-12">
         <RoleSidebar

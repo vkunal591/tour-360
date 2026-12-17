@@ -75,7 +75,7 @@ export function DateRangePicker({
       </button>
 
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[300px] rounded-xl border border-border bg-surface p-3.5 shadow-xl sm:w-[320px]">
+        <div className="absolute left-0 z-40 mt-2 w-[300px] rounded-xl border border-border bg-surface p-3.5 shadow-xl sm:left-auto sm:right-0 sm:w-[320px]">
           <div className="mb-3 flex flex-wrap gap-1.5">
             {DATE_RANGE_PRESETS.map((p) => (
               <button

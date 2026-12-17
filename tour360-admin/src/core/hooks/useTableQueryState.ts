@@ -47,11 +47,12 @@ export function useTableQueryState(options?: TableQueryStateOptions) {
   }, []);
 
   const resetFilters = useCallback(() => {
+    setActiveTabState(initialTab);
     setSearchQueryState('');
     setStatusFilterState(initialStatus);
     setDateRangeState({ from: '', to: '' });
     setPage(1);
-  }, [initialStatus]);
+  }, [initialStatus, initialTab]);
 
   return {
     activeTab,

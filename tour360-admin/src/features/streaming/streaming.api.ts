@@ -27,6 +27,9 @@ export function useLiveConsoleQueries(
   return {
     sessions: sessionsQuery.data ?? [],
     loadingSessions: sessionsQuery.isLoading,
+    sessionsError: sessionsQuery.isError ? sessionsQuery.error : null,
+    refetchSessions: sessionsQuery.refetch,
     participantState: participantsQuery.data,
+    refetchParticipants: participantsQuery.refetch,
   };
 }

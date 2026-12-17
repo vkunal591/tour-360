@@ -85,7 +85,7 @@ export function QuoteActivityDialog({
         label="Extra Charge (Minor Units)"
         min={0}
         value={String(extraChargeMinor)}
-        onValueChange={(v) => onChangeCharge(Number(v) || 0)}
+        onValueChange={(v) => onChangeCharge(Math.max(0, Math.round(Number(v) || 0)))}
       />
       <ControlledTextarea
         label="Operational Feasibility Notes"

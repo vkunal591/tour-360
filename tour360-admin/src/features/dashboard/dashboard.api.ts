@@ -45,6 +45,8 @@ export function useAdminDashboardQueries(accessToken: string | null, range: Date
     liveOrders: orders.data ?? [],
     reportData: report.data,
     isLoading: bookings.isLoading || orders.isLoading,
+    error: bookings.isError ? bookings.error : orders.isError ? orders.error : report.isError ? report.error : null,
+    refetch: () => Promise.all([bookings.refetch(), orders.refetch(), report.refetch()]),
   };
 }
 

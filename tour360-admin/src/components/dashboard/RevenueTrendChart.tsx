@@ -11,6 +11,7 @@ export interface TrendPoint {
 interface RevenueTrendChartProps {
   title?: string;
   timeframe: string;
+  minorUnitDigits?: number;
   onTimeframeChange?: (tf: string) => void;
   points: TrendPoint[];
 }
@@ -18,6 +19,7 @@ interface RevenueTrendChartProps {
 export function RevenueTrendChart({
   title = 'Revenue Trend',
   timeframe,
+  minorUnitDigits = 2,
   onTimeframeChange,
   points,
 }: RevenueTrendChartProps) {
@@ -54,6 +56,7 @@ export function RevenueTrendChart({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-bold text-text-primary">{title}</h2>
         <select
+          aria-label="Revenue trend timeframe"
           value={timeframe}
           onChange={(e) => onTimeframeChange?.(e.target.value)}
           className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary outline-none"
@@ -92,7 +95,10 @@ export function RevenueTrendChart({
                   fontSize="9"
                   fill="var(--text-muted)"
                 >
-                  {Math.round((maxVal * tick) / 1000)}k
+                  {(() => {
+                    const major = (maxVal * tick) / Math.pow(10, minorUnitDigits);
+                    return major >= 1000 ? `${Math.round(major / 1000)}k` : Math.round(major);
+                  })()}
                 </text>
               </g>
             );

@@ -44,8 +44,12 @@ export function useAdminMarketplaceQueries(accessToken: string | null) {
   return {
     products: productsQuery.data ?? [],
     loadingProds: productsQuery.isLoading,
+    productsError: productsQuery.isError ? productsQuery.error : null,
+    refetchProducts: productsQuery.refetch,
     orders: ordersQuery.data ?? [],
     loadingOrders: ordersQuery.isLoading,
+    ordersError: ordersQuery.isError ? ordersQuery.error : null,
+    refetchOrders: ordersQuery.refetch,
     destinations: destinationsQuery.data ?? [],
     branches: branchesQuery.data ?? [],
   };
@@ -69,7 +73,11 @@ export function useBranchOrdersQueries(accessToken: string | null) {
   return {
     inventory: inventoryQuery.data ?? [],
     loadingInv: inventoryQuery.isLoading,
+    inventoryError: inventoryQuery.isError ? inventoryQuery.error : null,
+    refetchInventory: inventoryQuery.refetch,
     orders: ordersQuery.data ?? [],
     loadingOrders: ordersQuery.isLoading,
+    ordersError: ordersQuery.isError ? ordersQuery.error : null,
+    refetchOrders: ordersQuery.refetch,
   };
 }

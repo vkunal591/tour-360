@@ -13,6 +13,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useAdminEmployeesQueries } from './employees.api';
 import { EMPTY_EMPLOYEE_FORM, StaffRow } from './employees.model';
@@ -63,6 +64,7 @@ const STAFF_COLUMNS: DataTableColumn<StaffRow>[] = [
 
 export function AdminEmployeesScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState();
   const [dialogMode, setDialogMode] = useState<'none' | 'create' | 'edit' | 'roles'>('none');
   const [inspectRow, setInspectRow] = useState<StaffRow | null>(null);
@@ -70,7 +72,7 @@ export function AdminEmployeesScreen() {
   const [statusConfirm, setStatusConfirm] = useState<{ staff: StaffRow; nextStatus: 'active' | 'suspended' } | null>(null);
   const [form, setForm] = useState(EMPTY_EMPLOYEE_FORM);
 
-  const { staffList, isLoading, roles, branches, geoNodes } = useAdminEmployeesQueries(accessToken);
+  const { staffList, isLoading, error, refetch, roles, branches, geoNodes } = useAdminEmployeesQueries(accessToken);
 
   const createMutation = useToastMutation({
     mutationFn: () => apiClient.post(ENDPOINTS.ADMIN.STAFF, {
@@ -149,7 +151,7 @@ export function AdminEmployeesScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchValue={searchQuery} onSearchChange={setSearchQuery}
         searchPlaceholder="Search staff name, email, role, or branch..." dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
-        isLoading={isLoading} emptyTitle="No staff members matched" emptyDescription="Create an employee or adjust your active scope filter."
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} emptyTitle="No staff members matched" emptyDescription="Create an employee or adjust your active scope filter."
       >
         <DataTable
           rows={filtered} columns={STAFF_COLUMNS} rowKey={(s) => s.id} page={page} pageSize={pageSize} minWidthClass="min-w-[740px]"

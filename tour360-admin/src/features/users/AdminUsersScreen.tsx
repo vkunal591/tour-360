@@ -10,6 +10,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useAdminUsersDirectoryQueries } from './users.api';
 import type { DirectoryUserRow } from './users.model';
@@ -33,6 +34,7 @@ const USER_COLUMNS: DataTableColumn<DirectoryUserRow>[] = [
 
 export function AdminUsersScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, statusFilter, setStatusFilter, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState();
 
   const [inspectUser, setInspectUser] = useState<DirectoryUserRow | null>(null);
@@ -41,7 +43,7 @@ export function AdminUsersScreen() {
   const [scopeLevel, setScopeLevel] = useState<ScopeLevel>('branch');
   const [branchId, setBranchId] = useState('');
 
-  const { users, isLoading, roles, branches } = useAdminUsersDirectoryQueries(accessToken);
+  const { users, isLoading, error, refetch, roles, branches } = useAdminUsersDirectoryQueries(accessToken);
 
   const assignMutation = useToastMutation({
     mutationFn: async () => {
@@ -77,14 +79,24 @@ export function AdminUsersScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search name or email..."
         searchValue={searchQuery} onSearchChange={setSearchQuery} dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }}
-        isLoading={isLoading} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
         filterConfigs={[{ key: 'status', ariaLabel: 'Status filter', value: statusFilter, onChange: setStatusFilter, options: [{ value: 'all', label: 'All Statuses' }, { value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' }] }]}
       >
         <DataTable
           rows={filtered} columns={USER_COLUMNS} rowKey={(u) => `${u.userType}-${u.id}`} page={page} pageSize={pageSize} minWidthClass="min-w-[620px]"
           rowActions={(u) => [
             { label: 'Inspect Account', icon: 'eye', onClick: () => setInspectUser(u) },
-            { label: 'Assign RBAC Roles & Scope', icon: 'shieldCheck', hidden: u.userType !== 'staff', onClick: () => { setScopeLevel((u.orgScopeLevel as ScopeLevel) || 'branch'); setSelectedRoleIds(roles[0]?.id ? [roles[0].id] : []); setBranchId(branches[0]?.id ?? ''); setAssignTarget(u); } },
+            {
+              label: 'Assign RBAC Roles & Scope',
+              icon: 'shieldCheck',
+              hidden: u.userType !== 'staff',
+              onClick: () => {
+                setScopeLevel((u.orgScopeLevel as ScopeLevel) || 'branch');
+                setSelectedRoleIds(u.staffRoles?.length ? u.staffRoles.map((r) => r.roleId) : roles[0]?.id ? [roles[0].id] : []);
+                setBranchId(u.branchId ?? branches[0]?.id ?? '');
+                setAssignTarget(u);
+              },
+            },
           ]}
         />
       </DataTableCard>

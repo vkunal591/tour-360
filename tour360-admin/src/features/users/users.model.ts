@@ -27,6 +27,8 @@ export interface DirectoryUserRow {
   phone?: string | null;
   userType: string;
   orgScopeLevel: string;
+  branchId?: string | null;
+  staffRoles?: Array<{ roleId: string }>;
   status: string;
   createdAtUtc?: string;
 }

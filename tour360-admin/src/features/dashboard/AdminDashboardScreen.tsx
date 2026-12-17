@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CurrencyCode } from '@tour360/shared-contracts';
+import { useRouter } from 'next/navigation';
+import { CURRENCIES, CurrencyCode } from '@tour360/shared-contracts';
 import { DestinationProgressList } from '@/components/dashboard/DestinationProgressList';
 import { KpiStatCard } from '@/components/dashboard/KpiStatCard';
 import { RevenueDonutChart } from '@/components/dashboard/RevenueDonutChart';
@@ -23,17 +24,18 @@ import { AdminDashboardOpsTable } from './helpers/AdminDashboardTable';
 import { buildAdminDonutSlices, buildAdminTrendPoints, buildExperienceTiles, buildTopDestinations } from './helpers/dashboardCharts.helper';
 
 export function AdminDashboardScreen() {
-  const { formatPrice } = useAppTranslation();
+  const { formatPrice, getErrorMessage } = useAppTranslation();
+  const router = useRouter();
   const accessToken = useAuthStore((s) => s.accessToken);
   const [headerDateRange, setHeaderDateRange] = useState<DateRangeValue>({ from: '', to: '' });
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, statusFilter, setStatusFilter, dateRange: tableDateRange, setDateRange: setTableDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState({ initialPageSize: 5 });
 
   const [branchFilter, setBranchFilter] = useState('all');
   const [donutFilter, setDonutFilter] = useState('By Experience Mode');
-  const [trendTimeframe, setTrendTimeframe] = useState('By Day');
+  const [trendTimeframe, setTrendTimeframe] = useState('This Month');
   const [selectedRecord, setSelectedRecord] = useState<DashboardRecord | null>(null);
 
-  const { liveBookings, liveOrders, reportData, isLoading } = useAdminDashboardQueries(accessToken, headerDateRange);
+  const { liveBookings, liveOrders, reportData, isLoading, error, refetch } = useAdminDashboardQueries(accessToken, headerDateRange);
   const allRows = useMemo(() => mapAdminDashboardRows(liveBookings, liveOrders), [liveBookings, liveOrders]);
   const effectiveRange = tableDateRange.from ? tableDateRange : headerDateRange;
 
@@ -90,7 +92,8 @@ export function AdminDashboardScreen() {
             searchPlaceholder="Search booking code, explorer, destination..." searchValue={searchQuery} onSearchChange={setSearchQuery}
             dateRange={tableDateRange} onDateRangeChange={setTableDateRange}
             onReset={() => { setActiveTab('all'); setBranchFilter('all'); resetFilters(); }}
-            isLoading={isLoading} totalItems={filteredRows.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+            isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
+            totalItems={filteredRows.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
             filters={
               <>
                 <select aria-label="Branch filter" value={branchFilter} onChange={(e) => { setBranchFilter(e.target.value); setPage(1); }} className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-text-secondary outline-none">
@@ -104,12 +107,12 @@ export function AdminDashboardScreen() {
             }
             footerExtra={<Link href="/admin/bookings" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><span>Open Full Bookings Queue</span><AppIcon name="chevronRight" size={13} /></Link>}
           >
-            <AdminDashboardOpsTable rows={pagedRows} onSelectRecord={setSelectedRecord} />
+            <AdminDashboardOpsTable rows={pagedRows} onSelectRecord={setSelectedRecord} onNavigateRecord={(rec) => router.push(rec.modeKey === 'order' ? '/admin/marketplace' : '/admin/bookings')} />
           </DataTableCard>
         </div>
         <div className="flex flex-col gap-5 xl:col-span-4">
-          <RevenueDonutChart title="Revenue Reports" centerLabel="Gross" totalFormatted={totalRevenueDisplay} deltaLabel={`${reportData?.summary?.activeBookingsCount ?? 0} bookings`} selectedFilter={donutFilter} filterOptions={['By Experience Mode', 'By Branch Origin']} onFilterChange={setDonutFilter} slices={donutSlices} />
-          <RevenueTrendChart title="Revenue Trend" timeframe={trendTimeframe} onTimeframeChange={setTrendTimeframe} points={trendPoints} />
+          <RevenueDonutChart title="Revenue Reports" centerLabel="Gross" totalFormatted={totalRevenueDisplay} deltaLabel={`${reportData?.summary?.activeBookingsCount ?? 0} bookings`} subtitleLabel={primaryCurrency} selectedFilter={donutFilter} filterOptions={['By Experience Mode', 'By Branch Origin']} onFilterChange={setDonutFilter} slices={donutSlices} />
+          <RevenueTrendChart title="Revenue Trend" timeframe={trendTimeframe} minorUnitDigits={CURRENCIES[primaryCurrency]?.minorUnitDigits ?? 2} onTimeframeChange={setTrendTimeframe} points={trendPoints} />
         </div>
       </div>
 

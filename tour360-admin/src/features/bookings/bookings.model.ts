@@ -10,13 +10,22 @@ export interface AdminBookingItem {
   bookingCode: string;
   status: string;
   bookingType: string;
+  travelerName?: string | null;
+  pacingStyle?: string | null;
+  preferredDateUtc?: string | null;
+  timeWindowLabel?: string | null;
   createdAtUtc?: string;
   branchId: string;
   branch?: { id: string; name: string; branchCode: string };
   destination?: { id: string; name: string; slug: string };
   guide?: { id: string; fullName: string } | null;
   customer?: { fullName: string; email?: string };
-  packageSnapshot?: { title?: string; experienceType?: string };
+  packageSnapshot?: {
+    title?: string;
+    experienceType?: string;
+    bespokeOptions?: Array<{ id: string; label: string; extraMinor: number }>;
+  };
+  pricingSnapshot?: { totalMinor?: number; currency?: string; conciergeFeeMinor?: number };
   activityRequests?: BookingActivityRequest[];
 }
 

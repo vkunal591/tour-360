@@ -37,7 +37,7 @@ export function AssignStaffRolesDialog({
       submitLabel="Save Staff Roles"
       pendingLabel="Saving..."
       isPending={isPending}
-      submitDisabled={selectedRoleIds.length === 0}
+      submitDisabled={selectedRoleIds.length === 0 || (scopeLevel === 'branch' && !branchId)}
       onSubmit={onSave}
     >
       <div className="grid gap-3 sm:grid-cols-2">

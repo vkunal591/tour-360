@@ -7,7 +7,7 @@ export const ADMIN_ROUTE_PERMISSIONS: Record<string, PermissionKey[]> = {
   '/admin/users': [PERMISSIONS.CUSTOMER_READ],
   '/admin/roles-permissions': [PERMISSIONS.SETTINGS_MANAGE],
   '/admin/branches': [PERMISSIONS.BRANCH_READ],
-  '/admin/destinations': [PERMISSIONS.DESTINATION_CREATE],
+  '/admin/destinations': [PERMISSIONS.DESTINATION_CREATE, PERMISSIONS.DESTINATION_REVIEW],
   '/admin/submissions': [PERMISSIONS.DESTINATION_REVIEW],
   '/admin/bookings': [PERMISSIONS.BOOKING_READ],
   '/admin/guides': [PERMISSIONS.GUIDE_VERIFY],
@@ -111,6 +111,7 @@ export const ADMIN_NAV_ITEMS: SidebarNavItem[] = [
     sectionLabel: 'Site Management',
     children: [
       { label: 'Site Settings Console', href: '/admin/site-settings', permission: PERMISSIONS.SETTINGS_MANAGE },
+      { label: 'Navigation & Menus', href: '/admin/site-navigation', permission: PERMISSIONS.SETTINGS_MANAGE },
     ],
   },
   {
@@ -141,5 +142,11 @@ export const ADMIN_NAV_ITEMS: SidebarNavItem[] = [
       { label: 'Audit Logs', href: '/admin/reports?tab=audit', permission: PERMISSIONS.REPORT_READ },
     ],
   },
-  { id: 'branch-switch', label: 'Branch Portal', icon: 'map', href: '/branch-panel', permission: PERMISSIONS.BRANCH_READ },
+  {
+    id: 'branch-switch',
+    label: 'Branch Portal',
+    icon: 'map',
+    href: '/branch-panel',
+    permissions: [PERMISSIONS.BOOKING_READ, PERMISSIONS.SESSION_OPERATE],
+  },
 ];

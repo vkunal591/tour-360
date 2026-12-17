@@ -8,11 +8,18 @@ import { ToastViewport } from '@/components/ui/ToastViewport';
 import { apiClient } from '@/lib/api';
 import { getStoredAdminRefreshToken, useAuthStore } from '@/store/useAuthStore';
 
-function SessionBootstrapper({ children }: { children: React.ReactNode }) {
+function SessionBootstrapper({
+  queryClient,
+  children,
+}: {
+  queryClient: QueryClient;
+  children: React.ReactNode;
+}) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const hydrated = useAuthStore((s) => s.hydrated);
   const setSession = useAuthStore((s) => s.setSession);
   const setHydrated = useAuthStore((s) => s.setHydrated);
+  const clearSession = useAuthStore((s) => s.clearSession);
 
   useEffect(() => {
     if (hydrated || accessToken) {
@@ -43,7 +50,11 @@ function SessionBootstrapper({ children }: { children: React.ReactNode }) {
           return;
         }
       } catch {
-        // expired refresh token -> remain logged out
+        // expired refresh token -> purge dead session & query cache
+        if (!cancelled) {
+          clearSession();
+          queryClient.clear();
+        }
       }
       if (!cancelled) setHydrated(true);
     };
@@ -52,7 +63,7 @@ function SessionBootstrapper({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [accessToken, hydrated, setHydrated, setSession]);
+  }, [accessToken, hydrated, setHydrated, setSession, clearSession, queryClient]);
 
   return <>{children}</>;
 }
@@ -74,7 +85,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        <SessionBootstrapper>{children}</SessionBootstrapper>
+        <SessionBootstrapper queryClient={queryClient}>{children}</SessionBootstrapper>
         <ToastViewport />
       </QueryClientProvider>
     </ThemeProvider>

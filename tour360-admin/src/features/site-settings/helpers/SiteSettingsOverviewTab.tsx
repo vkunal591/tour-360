@@ -155,7 +155,10 @@ export function SiteRegionalTableTab({
                       <StatusBadge status={enabled ? 'active' : 'suspended'} />
                       <SiteToggle
                         checked={enabled}
-                        disabled={mode === 'languages' && code === 'en' && enabled}
+                        disabled={
+                          (mode === 'languages' && code === 'en' && enabled) ||
+                          (enabled && (mode === 'languages' ? config.enabledLanguages.length <= 1 : config.enabledCurrencies.length <= 1))
+                        }
                         label={`Toggle ${code}`}
                         onChange={(value) => {
                           const key = mode === 'languages' ? 'enabledLanguages' : 'enabledCurrencies';

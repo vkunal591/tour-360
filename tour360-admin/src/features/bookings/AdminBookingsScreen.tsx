@@ -13,11 +13,12 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { useAdminBookingsQueries } from './bookings.api';
 import type { AdminBookingItem } from './bookings.model';
-import { ReassignBranchDialog } from './helpers/AdminBookingDialogs';
+import { QuoteCustomActivityDialog, ReassignBranchDialog } from './helpers/AdminBookingDialogs';
 
 const BOOKING_COLUMNS: DataTableColumn<AdminBookingItem>[] = [
   { key: 'code', header: 'Booking Code', className: 'font-mono font-semibold text-text-secondary', render: (b) => b.bookingCode },
@@ -26,8 +27,8 @@ const BOOKING_COLUMNS: DataTableColumn<AdminBookingItem>[] = [
     header: 'Explorer',
     render: (b) => (
       <>
-        <p className="font-semibold text-text-primary">{b.customer?.fullName ?? 'Explorer'}</p>
-        <p className="text-[11px] text-text-muted">{b.customer?.email ?? '—'}</p>
+        <p className="font-semibold text-text-primary">{b.travelerName ?? b.customer?.fullName ?? 'Explorer'}</p>
+        <p className="text-[11px] text-text-muted">{b.customer?.email ?? '—'}{b.pacingStyle ? ` · ${b.pacingStyle}` : ''}</p>
       </>
     ),
   },
@@ -39,6 +40,7 @@ const BOOKING_COLUMNS: DataTableColumn<AdminBookingItem>[] = [
 
 export function AdminBookingsScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const pushToast = useToastStore((s) => s.pushToast);
   const searchParams = useSearchParams();
   const initialTab = searchParams.get('tab') ?? 'all';
@@ -52,6 +54,7 @@ export function AdminBookingsScreen() {
   const [inspectItem, setInspectItem] = useState<AdminBookingItem | null>(null);
   const [reassignItem, setReassignItem] = useState<AdminBookingItem | null>(null);
   const [targetBranchId, setTargetBranchId] = useState('');
+  const [quoteItem, setQuoteItem] = useState<{ bookingCode: string; activityId: string; description: string } | null>(null);
   const [confirmPolicy, setConfirmPolicy] = useState<{ activityId: string; approve: boolean; bookingCode: string } | null>(null);
 
   useEffect(() => {
@@ -60,13 +63,13 @@ export function AdminBookingsScreen() {
     setPage(1);
   }, [searchParams, setActiveTab, setPage]);
 
-  const { bookings, isLoading, branches } = useAdminBookingsQueries(accessToken);
+  const { bookings, isLoading, error, refetch, branches } = useAdminBookingsQueries(accessToken);
 
   const policyMutation = useToastMutation({
     mutationFn: async (input: { activityId: string; approve: boolean }) => {
       const url = input.approve
-        ? `/api/v1/admin/activity-requests/${input.activityId}/approve`
-        : `/api/v1/admin/activity-requests/${input.activityId}/reject`;
+        ? ENDPOINTS.ADMIN.ACTIVITY_REQUEST_APPROVE(input.activityId)
+        : ENDPOINTS.ADMIN.ACTIVITY_REQUEST_REJECT(input.activityId);
       await apiClient.patch(url, {});
       return input;
     },
@@ -85,6 +88,19 @@ export function AdminBookingsScreen() {
     invalidateKeys: [['admin', 'bookings']],
     successMessage: 'Booking reassigned to target operating branch.',
     onSuccess: () => setReassignItem(null),
+  });
+
+  const quoteCustomMutation = useToastMutation({
+    mutationFn: async (input: { activityId: string; feasible: boolean; extraChargeMinor: number; branchNotes: string }) => {
+      await apiClient.patch(ENDPOINTS.ADMIN.ACTIVITY_REQUEST_QUOTE(input.activityId), {
+        feasible: input.feasible,
+        extraChargeMinor: input.extraChargeMinor,
+        branchNotes: input.branchNotes || undefined,
+      });
+    },
+    invalidateKeys: [['admin', 'bookings']],
+    successMessage: 'Custom activity quote recorded.',
+    onSuccess: () => setQuoteItem(null),
   });
 
   const filtered = useFilteredRows({
@@ -118,7 +134,8 @@ export function AdminBookingsScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search booking code, explorer, or branch..."
         searchValue={searchQuery} onSearchChange={setSearchQuery} dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); setModeFilter('all'); resetFilters(); }}
-        isLoading={isLoading} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
+        totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
         filterConfigs={[
           { key: 'mode', ariaLabel: 'Experience mode filter', value: modeFilter, onChange: setModeFilter, options: [{ value: 'all', label: 'All Modes' }, { value: '360', label: '360° Live' }, { value: 'vr_webxr', label: 'WebXR VR' }, { value: '2d_normal', label: '2D Guided' }, { value: 'historical_interactive', label: 'Historical 3D' }] },
           { key: 'status', ariaLabel: 'Status filter', value: statusFilter, onChange: setStatusFilter, options: [{ value: 'all', label: 'All Statuses' }, { value: 'pending_policy_approval', label: 'Pending Policy' }, { value: 'confirmed', label: 'Confirmed' }, { value: 'awaiting_payment', label: 'Awaiting Payment' }, { value: 'cancelled', label: 'Cancelled' }] },
@@ -135,6 +152,7 @@ export function AdminBookingsScreen() {
             const firstAct = b.activityRequests?.[0];
             return [
               { label: 'View Booking Snapshot', icon: 'eye', onClick: () => setInspectItem(b) },
+              { label: 'Quote Custom', icon: 'sparkles', hidden: !firstAct || b.status !== 'pending_activity_quote', onClick: () => firstAct && setQuoteItem({ bookingCode: b.bookingCode, activityId: firstAct.id, description: firstAct.description }) },
               { label: 'Approve Activity Policy', icon: 'check', variant: 'success', hidden: !firstAct || b.status !== 'pending_policy_approval', onClick: () => firstAct && setConfirmPolicy({ activityId: firstAct.id, approve: true, bookingCode: b.bookingCode }) },
               { label: 'Reject Activity', icon: 'xCircle', variant: 'danger', hidden: !firstAct || b.status !== 'pending_policy_approval', onClick: () => firstAct && setConfirmPolicy({ activityId: firstAct.id, approve: false, bookingCode: b.bookingCode }) },
               { label: 'Reassign Branch', icon: 'building', onClick: () => { setTargetBranchId(b.branchId ?? branches[0]?.id ?? ''); setReassignItem(b); } },
@@ -144,6 +162,7 @@ export function AdminBookingsScreen() {
       </DataTableCard>
 
       <ReassignBranchDialog item={reassignItem} branches={branches} targetBranchId={targetBranchId} isPending={reassignMutation.isPending} onClose={() => setReassignItem(null)} onChangeBranchId={setTargetBranchId} onConfirm={() => reassignMutation.mutate()} />
+      <QuoteCustomActivityDialog item={quoteItem} isPending={quoteCustomMutation.isPending} onClose={() => setQuoteItem(null)} onSubmit={(payload) => quoteCustomMutation.mutate(payload)} />
 
       <ConfirmDialog
         open={Boolean(confirmPolicy)}
@@ -168,6 +187,9 @@ export function AdminBookingsScreen() {
           { label: 'Destination', value: b.destination?.name ?? '—' },
           { label: 'Operating Branch', value: `${b.branch?.name ?? '—'} (${b.branch?.branchCode ?? '—'})` },
           { label: 'Assigned Guide', value: b.guide?.fullName ?? 'Unassigned' },
+          { label: 'Traveler & Pacing', value: `${b.travelerName ?? b.customer?.fullName ?? '—'} · ${b.pacingStyle ?? 'Standard'}` },
+          { label: 'Target Window', value: `${b.preferredDateUtc ?? 'Flexible'} · ${b.timeWindowLabel ?? 'Any UTC window'}` },
+          { label: 'Bespoke Add-Ons', value: b.packageSnapshot?.bespokeOptions?.map((o) => o.label).join(', ') || 'None' },
         ]}
       />
     </div>

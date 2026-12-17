@@ -40,7 +40,7 @@ export function SessionFormDialog({
       footer={
         <button
           type="button"
-          disabled={packages.length === 0 || branches.length === 0 || Number(form.capacity) < 1 || isSaving}
+          disabled={!form.startLocalIso || packages.length === 0 || branches.length === 0 || Number(form.capacity) < 1 || isSaving}
           onClick={onSave}
           className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
         >
@@ -84,7 +84,7 @@ export function SessionFormDialog({
         </div>
         <div>
           <label className="font-semibold text-text-secondary">Start Date &amp; Time (Local)</label>
-          <input type="datetime-local" value={form.startLocalIso} onChange={(e) => update({ startLocalIso: e.target.value })} className="mt-1 w-full rounded-lg border border-border bg-canvas/50 px-3 py-2 text-sm" />
+          <input type="datetime-local" required value={form.startLocalIso} onChange={(e) => update({ startLocalIso: e.target.value })} className="mt-1 w-full rounded-lg border border-border bg-canvas/50 px-3 py-2 text-sm" />
         </div>
         <div>
           <label className="font-semibold text-text-secondary">Guest capacity</label>

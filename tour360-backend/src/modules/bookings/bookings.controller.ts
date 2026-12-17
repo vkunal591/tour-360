@@ -90,6 +90,16 @@ export class BookingsController extends BaseController {
     return this.bookingsService.listAdminBookings();
   }
 
+  @RequirePermissions(PERMISSIONS.ACTIVITY_QUOTE)
+  @Patch('admin/activity-requests/:id/quote')
+  adminQuoteActivity(
+    @CurrentUser() principal: AuthenticatedPrincipal,
+    @Param('id') id: string,
+    @Body() body: BranchQuoteActivityInput,
+  ) {
+    return this.bookingsService.branchQuoteActivity(principal, id, body);
+  }
+
   @RequirePermissions(PERMISSIONS.ACTIVITY_APPROVE)
   @Patch('admin/activity-requests/:id/approve')
   approveActivity(

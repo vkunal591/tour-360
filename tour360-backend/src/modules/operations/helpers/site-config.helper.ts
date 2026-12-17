@@ -1,5 +1,8 @@
 import { PublicSiteConfig } from '@tour360/shared-contracts';
 
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../../../core/database/prisma.service';
+
 export function filterPublicSiteConfig(config: PublicSiteConfig): PublicSiteConfig {
   const isLinkEnabled = (href: string) => {
     const [path, query = ''] = href.split('?');
@@ -17,6 +20,12 @@ export function filterPublicSiteConfig(config: PublicSiteConfig): PublicSiteConf
       return config.features.marketplace;
     }
     if (path === '/bookings/new') return config.features.tourBookings;
+    if (path === '/virtual-tour' || path.startsWith('/virtual-tour/')) {
+      return config.features.live360;
+    }
+    if (path === '/support' || path.startsWith('/support/')) {
+      return config.features.customerSupport;
+    }
     if (path === '/orders' && href.includes('tab=cart')) {
       return config.features.marketplace && config.features.productSales;
     }
@@ -51,6 +60,15 @@ export function filterPublicSiteConfig(config: PublicSiteConfig): PublicSiteConf
             .sort((a, b) => a.sortOrder - b.sortOrder)
         : [],
     },
+    bespokeForm: config.bespokeForm
+      ? {
+          ...config.bespokeForm,
+          sessionModes: config.bespokeForm.sessionModes.filter((m) => m.enabled),
+          timeWindows: config.bespokeForm.timeWindows.filter((w) => w.enabled),
+          pacingStyles: config.bespokeForm.pacingStyles.filter((p) => p.enabled),
+          customActivityOptions: config.bespokeForm.customActivityOptions.filter((o) => o.enabled),
+        }
+      : undefined,
     headerGroups: config.headerGroups
       .filter((group) => group.enabled)
       .map((group) => ({
@@ -66,4 +84,66 @@ export function filterPublicSiteConfig(config: PublicSiteConfig): PublicSiteConf
       }))
       .filter((group) => group.links.length > 0 && isGroupEnabled(group.href)),
   };
+}
+
+export function getGatewayReadinessStatus() {
+  return {
+    razorpayConfigured: Boolean(
+      process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET,
+    ),
+    stripeConfigured: Boolean(
+      process.env.STRIPE_WEBHOOK_SECRET || process.env.STRIPE_SECRET_KEY,
+    ),
+  };
+}
+
+export async function persistPricingSettings(
+  prisma: PrismaService,
+  staffId: string,
+  payload: Record<string, unknown>,
+) {
+  const previousRecord = await prisma.platformSetting.findUnique({
+    where: { key: 'pricing_config' },
+  });
+  await prisma.$transaction(async (transaction) => {
+    await transaction.platformSetting.upsert({
+      where: { key: 'pricing_config' },
+      update: { valueJson: payload as Prisma.InputJsonValue, updatedByStaffId: staffId },
+      create: {
+        key: 'pricing_config',
+        valueJson: payload as Prisma.InputJsonValue,
+        updatedByStaffId: staffId,
+      },
+    });
+    await transaction.auditLog.create({
+      data: {
+        actorStaffId: staffId,
+        actorRole: 'admin',
+        action: 'update',
+        resourceType: 'pricing_config',
+        resourceId: 'pricing_config',
+        diff: {
+          before: previousRecord?.valueJson ?? null,
+          after: payload,
+        } as Prisma.InputJsonValue,
+      },
+    });
+  });
+  return { ...payload, gatewayStatus: getGatewayReadinessStatus() };
+}
+
+export async function fetchSiteConfigHistory(prisma: PrismaService, limit = 15) {
+  const logs = await prisma.auditLog.findMany({
+    where: { resourceType: 'public_site_config' },
+    orderBy: { createdAtUtc: 'desc' },
+    take: limit,
+  });
+  return logs.map((entry) => ({
+    id: entry.id,
+    actorStaffId: entry.actorStaffId,
+    actorRole: entry.actorRole,
+    action: entry.action,
+    createdAtUtc: entry.createdAtUtc.toISOString(),
+    diff: entry.diff,
+  }));
 }

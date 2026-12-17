@@ -13,6 +13,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useAdminCmsQueries } from './cms.api';
 import {
@@ -64,6 +65,7 @@ const COUPON_FIELDS: DynamicFieldConfig<CouponFormState>[] = [
 
 export function AdminCmsScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const searchParams = useSearchParams();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, page, setPage, pageSize, setPageSize, resetFilters } =
     useTableQueryState({ initialTab: searchParams.get('tab') ?? 'banners' });
@@ -77,10 +79,11 @@ export function AdminCmsScreen() {
   const [bannerForm, setBannerForm] = useState(EMPTY_BANNER_FORM);
   const [couponForm, setCouponForm] = useState(EMPTY_COUPON_FORM);
 
-  const { banners, loadingBanners, coupons, loadingCoupons } = useAdminCmsQueries(accessToken);
+  const { banners, loadingBanners, bannersError, refetchBanners, coupons, loadingCoupons, couponsError, refetchCoupons } =
+    useAdminCmsQueries(accessToken);
 
   const bannerMutation = useToastMutation({
-    mutationFn: async () => (await apiClient.post<BannerRow>('/api/v1/admin/cms/banners', {
+    mutationFn: async () => (await apiClient.post<BannerRow>(ENDPOINTS.ADMIN.BANNERS, {
       placement: 'hero', title: bannerForm.title.trim(), subtitle: bannerForm.subtitle.trim() || undefined, ctaUrl: '/tours',
     })).data,
     invalidateKeys: [['admin', 'banners']],
@@ -89,7 +92,7 @@ export function AdminCmsScreen() {
   });
 
   const toggleBannerMutation = useToastMutation({
-    mutationFn: (input: { id: string; isActive: boolean }) => apiClient.patch(`/api/v1/admin/cms/banners/${input.id}`, { isActive: input.isActive }),
+    mutationFn: (input: { id: string; isActive: boolean }) => apiClient.patch(ENDPOINTS.ADMIN.BANNER_DETAIL(input.id), { isActive: input.isActive }),
     invalidateKeys: [['admin', 'banners']],
     successMessage: 'Banner status updated.',
   });
@@ -105,7 +108,7 @@ export function AdminCmsScreen() {
   });
 
   const toggleCouponMutation = useToastMutation({
-    mutationFn: (input: { id: string; isActive: boolean }) => apiClient.patch(`${ENDPOINTS.ADMIN.COUPONS}/${input.id}`, { isActive: input.isActive }),
+    mutationFn: (input: { id: string; isActive: boolean }) => apiClient.patch(ENDPOINTS.ADMIN.COUPON_DETAIL(input.id), { isActive: input.isActive }),
     invalidateKeys: [['admin', 'coupons']],
     successMessage: 'Coupon status updated.',
   });
@@ -133,6 +136,12 @@ export function AdminCmsScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search banner title or coupon code..."
         searchValue={searchQuery} onSearchChange={setSearchQuery} onReset={resetFilters}
         isLoading={activeTab === 'banners' ? loadingBanners : loadingCoupons}
+        errorMessage={
+          activeTab === 'banners'
+            ? (bannersError ? getErrorMessage(bannersError) : null)
+            : (couponsError ? getErrorMessage(couponsError) : null)
+        }
+        onRetry={() => { void (activeTab === 'banners' ? refetchBanners() : refetchCoupons()); }}
         totalItems={activeTab === 'banners' ? filteredBanners.length : filteredCoupons.length}
         page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >
@@ -158,7 +167,7 @@ export function AdminCmsScreen() {
       <DynamicFormDialog
         open={dialogMode === 'coupon'} onClose={() => setDialogMode('none')} title="Create Promo Coupon" size="sm" columns={1}
         form={couponForm} fields={COUPON_FIELDS} submitLabel="Create Coupon" isPending={couponMutation.isPending}
-        submitDisabled={!couponForm.code.trim()}
+        submitDisabled={!couponForm.code.trim() || !Number.isFinite(couponForm.discountValue) || couponForm.discountValue < 1 || couponForm.discountValue > 90}
         onChange={(next) => setCouponForm({ ...next, code: next.code.toUpperCase() })}
         onSubmit={() => couponMutation.mutate()}
       />

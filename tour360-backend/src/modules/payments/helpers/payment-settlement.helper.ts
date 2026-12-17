@@ -1,4 +1,5 @@
 import { SettlementStatus } from '@prisma/client';
+import { getEffectivePricingConfig } from '../../../core/common/utils/site-capabilities';
 import { computeCommissionSplit } from './payments.helper';
 
 export interface SettlementRecordParams {
@@ -19,10 +20,11 @@ export async function recordCommissionAndNotify(
   payment: { amountMinor: bigint; currency: string },
   meta: SettlementRecordParams,
 ) {
+  const pricing = await getEffectivePricingConfig(tx);
   const bps =
-    meta.branch.ownershipType === 'franchise' && meta.branch.franchise
-      ? meta.branch.franchise.platformShareBps
-      : 1500;
+    meta.branch.ownershipType === 'franchise'
+      ? (meta.branch.franchise?.platformShareBps ?? pricing.franchisePlatformBps)
+      : pricing.defaultPlatformBps;
   const split = computeCommissionSplit(payment.amountMinor, bps);
 
   await tx.commission.upsert({

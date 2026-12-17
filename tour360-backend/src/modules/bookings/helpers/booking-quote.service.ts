@@ -5,11 +5,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ApprovalStatus } from '@prisma/client';
-import { ERROR_CODES } from '@tour360/shared-contracts';
+import {
+  DEFAULT_BESPOKE_FORM_CONFIG,
+  ERROR_CODES,
+} from '@tour360/shared-contracts';
 import { BaseService } from '../../../core/base/base.service';
 import {
   assertSiteFeatureEnabled,
   featureForExperienceType,
+  getEffectivePricingConfig,
+  getSiteConfig,
 } from '../../../core/common/utils/site-capabilities';
 import { PrismaService } from '../../../core/database/prisma.service';
 import { QuoteBookingInput } from '../bookings.model';
@@ -52,9 +57,35 @@ export class BookingQuoteService extends BaseService {
 
     const unitMinor = Number(pkg.basePriceMinor);
     const subtotalMinor =
-      pkg.pricingModel === 'fixed_package'
+      pkg.pricingModel === 'fixed_package' || data.bookingType === 'private'
         ? unitMinor
         : unitMinor * data.participantCount;
+
+    const siteConfig = await getSiteConfig(this.prisma);
+    const bespoke = siteConfig.bespokeForm ?? DEFAULT_BESPOKE_FORM_CONFIG;
+    const optionMap = new Map(
+      bespoke.customActivityOptions.filter((o) => o.enabled).map((o) => [o.id, o]),
+    );
+    const selectedOptionIds = (data.customActivityOptionIds ?? []).filter((id) => optionMap.has(id));
+    const activityOptionsMinor = selectedOptionIds.reduce(
+      (sum, id) => sum + (optionMap.get(id)?.extraMinor ?? 0),
+      0,
+    );
+    const needsConciergeFee =
+      selectedOptionIds.length > 0 || Boolean(data.hasCustomNotes);
+    const conciergeFeeMinor = needsConciergeFee ? Number(bespoke.customFeeMinor ?? 0) : 0;
+    const activityExtraMinor = conciergeFeeMinor + activityOptionsMinor;
+
+    const discountMinor = await this.resolveCouponDiscount(
+      subtotalMinor + activityExtraMinor,
+      data.couponCode,
+    );
+    const taxableMinor = Math.max(0, subtotalMinor + activityExtraMinor - discountMinor);
+
+    const pricing = await getEffectivePricingConfig(this.prisma);
+    const taxMinor = pricing.isConfigured
+      ? Math.round((taxableMinor * pricing.gstPercent) / 100)
+      : 0;
 
     return {
       tourPackageId: pkg.id,
@@ -62,12 +93,28 @@ export class BookingQuoteService extends BaseService {
       pricingModel: pkg.pricingModel,
       unitMinor,
       participantCount: data.participantCount,
-      activityExtraMinor: 0,
-      discountMinor: 0,
-      taxMinor: 0,
-      totalMinor: subtotalMinor,
+      conciergeFeeMinor,
+      activityOptionsMinor,
+      activityExtraMinor,
+      discountMinor,
+      taxMinor,
+      totalMinor: taxableMinor + taxMinor,
       currency: pkg.baseCurrency,
     };
+  }
+
+  private async resolveCouponDiscount(grossMinor: number, couponCode?: string): Promise<number> {
+    if (!couponCode?.trim() || !this.prisma?.coupon?.findUnique) return 0;
+    const coupon = await this.prisma.coupon.findUnique({
+      where: { code: couponCode.trim().toUpperCase() },
+    });
+    const now = new Date();
+    if (!coupon || !coupon.isActive || coupon.usedCount >= coupon.maxUses) return 0;
+    if (now < coupon.validFromUtc || now > coupon.validUntilUtc) return 0;
+    if (coupon.discountType === 'percent') {
+      return Math.min(grossMinor, Math.round((grossMinor * coupon.discountValue) / 100));
+    }
+    return Math.min(grossMinor, Math.round(coupon.discountValue));
   }
 
   /**

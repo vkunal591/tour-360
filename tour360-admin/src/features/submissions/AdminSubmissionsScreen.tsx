@@ -18,7 +18,7 @@ import { useAdminSubmissionsQueries } from './submissions.api';
 import type { SubmissionItem } from './submissions.model';
 
 export function AdminSubmissionsScreen() {
-  const { t } = useAppTranslation();
+  const { t, getErrorMessage } = useAppTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
   const searchParams = useSearchParams();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, statusFilter, setStatusFilter, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState({ initialTab: searchParams.get('tab') ?? 'all' });
@@ -28,14 +28,14 @@ export function AdminSubmissionsScreen() {
   const [rejectTarget, setRejectTarget] = useState<SubmissionItem | null>(null);
   const [inspectTarget, setInspectTarget] = useState<SubmissionItem | null>(null);
 
-  const { items, isLoading, approvalLogs, loadingLogs } = useAdminSubmissionsQueries(accessToken);
+  const { items, isLoading, error, refetch, approvalLogs, loadingLogs } = useAdminSubmissionsQueries(accessToken);
 
   const transitionMutation = useToastMutation({
-    mutationFn: async (params: { item: SubmissionItem; action: 'approve' | 'reject' | 'publish'; comment?: string }) => {
+    mutationFn: async (params: { item: SubmissionItem; action: 'review' | 'approve' | 'reject' | 'publish'; comment?: string }) => {
       await apiClient.patch(ENDPOINTS.ADMIN.SUBMISSION_ACTION(params.item.entityType, params.item.id, params.action), { comment: params.comment });
       return params;
     },
-    invalidateKeys: [QUERY_KEYS.adminSubmissions(), ['admin', 'approval-logs']],
+    invalidateKeys: [QUERY_KEYS.adminSubmissions(), ['admin', 'approval-logs'], ['admin', 'destinations'], ['admin', 'packages'], ['admin', 'products']],
     successMessage: ({ item, action }) => `${item.title} → ${action} completed.`,
     onSuccess: () => setRejectTarget(null),
   });
@@ -82,6 +82,7 @@ export function AdminSubmissionsScreen() {
         dateRange={activeTab === 'logs' ? undefined : dateRange} onDateRangeChange={activeTab === 'logs' ? undefined : setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }}
         isLoading={activeTab === 'logs' ? loadingLogs : isLoading}
+        errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
         totalItems={activeTab === 'logs' ? filteredLogs.length : filtered.length}
         page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
         filterConfigs={activeTab !== 'logs' ? [{

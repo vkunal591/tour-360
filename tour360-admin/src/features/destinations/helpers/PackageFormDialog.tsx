@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { CURRENCIES, CurrencyCode, SUPPORTED_CURRENCY_CODES, toMinorUnits } from '@tour360/shared-contracts';
 import { ResponsiveDialog } from '@/components/ui/ResponsiveDialog';
 import type { DestRow, MediaRow, PackageFormState } from '../destinations.model';
 import { MediaUploadField } from './MediaUploadField';
@@ -34,6 +35,8 @@ export function PackageFormDialog({
   onFilesChange,
   onSave,
 }: PackageFormDialogProps) {
+  const minorDigits = CURRENCIES[form.baseCurrency as CurrencyCode]?.minorUnitDigits ?? 2;
+  const divisor = Math.pow(10, minorDigits);
   const update = (patch: Partial<PackageFormState>) => onChange({ ...form, ...patch });
   const invalidSubmit =
     !form.title.trim() ||
@@ -52,6 +55,7 @@ export function PackageFormDialog({
     <ResponsiveDialog
       open={open}
       onClose={onClose}
+      closeDisabled={isSaving || Boolean(uploadState)}
       title={editingId ? 'Edit tour package' : 'Add tour package'}
       size="lg"
       footer={
@@ -97,11 +101,13 @@ export function PackageFormDialog({
           </div>
           <div>
             <label className="font-semibold text-text-secondary">Price ({form.baseCurrency})</label>
-            <input type="number" min="0" step="0.01" value={form.basePriceMinor / 100} onChange={(e) => update({ basePriceMinor: Math.round(Number(e.target.value) * 100) })} className="mt-1 w-full rounded-lg border border-border bg-canvas/50 px-3 py-2 text-sm" />
+            <input type="number" min="0" step={minorDigits === 0 ? '1' : '0.01'} value={form.basePriceMinor / divisor} onChange={(e) => update({ basePriceMinor: toMinorUnits(e.target.value, (form.baseCurrency as CurrencyCode) || 'INR') })} className="mt-1 w-full rounded-lg border border-border bg-canvas/50 px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="font-semibold text-text-secondary">Currency</label>
-            <input value={form.baseCurrency} maxLength={3} onChange={(e) => update({ baseCurrency: e.target.value.toUpperCase() })} className="mt-1 w-full rounded-lg border border-border bg-canvas/50 px-3 py-2 font-mono text-sm" />
+            <select value={form.baseCurrency} onChange={(e) => update({ baseCurrency: e.target.value })} className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm">
+              {SUPPORTED_CURRENCY_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
           </div>
         </div>
         <fieldset className="rounded-lg border border-border p-3">

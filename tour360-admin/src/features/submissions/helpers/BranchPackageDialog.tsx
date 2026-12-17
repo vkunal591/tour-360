@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   CurrencyCode,
@@ -33,6 +33,7 @@ export function BranchPackageDialog({
     register,
     control,
     watch,
+    setValue,
     handleSubmit,
     reset,
     formState: { errors },
@@ -40,6 +41,7 @@ export function BranchPackageDialog({
     resolver: safeZodResolver(tourPackageSubmissionSchema),
     defaultValues: {
       destinationId: destinations[0]?.id ?? '',
+      title: '',
       experienceType: '360',
       deliveryMode: 'live',
       bookingModes: ['group', 'private'],
@@ -51,6 +53,13 @@ export function BranchPackageDialog({
       supportedLanguages: ['en'],
     },
   });
+
+  const currentDestId = watch('destinationId');
+  useEffect(() => {
+    if (open && !currentDestId && destinations[0]?.id) {
+      setValue('destinationId', destinations[0].id, { shouldValidate: true });
+    }
+  }, [open, currentDestId, destinations, setValue]);
 
   const selectedCurrency = (watch('baseCurrency') ?? 'INR') as CurrencyCode;
 

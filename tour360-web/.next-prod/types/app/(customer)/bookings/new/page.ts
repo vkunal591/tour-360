@@ -1,4 +1,4 @@
-// File: D:\Development\Own_Projects\Tour360\tour360-web\src\app\(customer)\bookings\new\page.tsx
+// File: /Users/HOMOTOZ PVT. LTD./Desktop/Development/tempdev/GitHub/tour-360/tour360-web/src/app/(customer)/bookings/new/page.tsx
 import * as entry from '../../../../../../src/app/(customer)/bookings/new/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

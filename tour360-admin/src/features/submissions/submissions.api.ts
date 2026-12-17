@@ -24,6 +24,8 @@ export function useAdminSubmissionsQueries(accessToken: string | null) {
   return {
     items: items.data ?? [],
     isLoading: items.isLoading,
+    error: items.isError ? items.error : null,
+    refetch: items.refetch,
     approvalLogs: logs.data ?? [],
     loadingLogs: logs.isLoading,
   };
@@ -56,6 +58,8 @@ export function useBranchSubmissionsQueries(accessToken: string | null) {
   return {
     data: submissions.data,
     isLoading: submissions.isLoading,
+    error: submissions.isError ? submissions.error : null,
+    refetch: submissions.refetch,
     destinations: destinations.data ?? [],
     geoNodes: geoNodes.data ?? [],
   };

@@ -97,8 +97,8 @@ export function SiteHeader({ heroOverlay = false }: { heroOverlay?: boolean }) {
       ref={headerRef}
       className={
         heroOverlay
-          ? `fixed inset-x-0 z-40 transition-all duration-300 ${isTransparentHeroBar ? 'top-5 px-6 sm:px-10' : 'top-0 border-b border-border bg-surface/95 px-4 shadow-sm backdrop-blur-md sm:px-6'}`
-          : 'sticky top-0 z-40 border-b border-border bg-surface/95 px-4 shadow-sm backdrop-blur-md sm:px-6'
+          ? `fixed inset-x-0 z-[60] transition-all duration-300 ${isTransparentHeroBar ? 'top-5 px-6 sm:px-10' : 'top-0 border-b border-border bg-surface px-4 shadow-sm sm:px-6'}`
+          : 'sticky top-0 z-[60] border-b border-border bg-surface px-4 shadow-sm sm:px-6'
       }
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 py-2.5">

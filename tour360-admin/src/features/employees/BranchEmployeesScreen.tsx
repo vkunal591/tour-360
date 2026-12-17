@@ -13,6 +13,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useBranchEmployeesQuery } from './employees.api';
 import { EMPTY_EMPLOYEE_FORM, StaffRow } from './employees.model';
@@ -53,6 +54,7 @@ const BRANCH_EMP_COLUMNS: DataTableColumn<StaffRow>[] = [
 
 export function BranchEmployeesScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState();
   const [dialogMode, setDialogMode] = useState<'none' | 'create' | 'edit'>('none');
   const [inspectRow, setInspectRow] = useState<StaffRow | null>(null);
@@ -60,7 +62,7 @@ export function BranchEmployeesScreen() {
   const [statusConfirm, setStatusConfirm] = useState<{ employee: StaffRow; nextStatus: 'active' | 'suspended' } | null>(null);
   const [form, setForm] = useState(EMPTY_EMPLOYEE_FORM);
 
-  const { employees, isLoading } = useBranchEmployeesQuery(accessToken);
+  const { employees, isLoading, error, refetch } = useBranchEmployeesQuery(accessToken);
 
   const createMutation = useToastMutation({
     mutationFn: () => apiClient.post(ENDPOINTS.BRANCH.EMPLOYEES, {
@@ -113,7 +115,7 @@ export function BranchEmployeesScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchValue={searchQuery} onSearchChange={setSearchQuery}
         searchPlaceholder="Search employee name, email, or role..." onReset={() => { setActiveTab('all'); resetFilters(); }}
         totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
-        isLoading={isLoading} emptyTitle="No branch employees found" emptyDescription="Add your first branch operator to delegate local booking and order fulfilment."
+        isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} emptyTitle="No branch employees found" emptyDescription="Add your first branch operator to delegate local booking and order fulfilment."
       >
         <DataTable
           rows={filtered} columns={BRANCH_EMP_COLUMNS} rowKey={(e) => e.id} page={page} pageSize={pageSize} minWidthClass="min-w-[680px]"

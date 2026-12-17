@@ -150,15 +150,27 @@ export class DestinationsAdminService extends BaseService {
     });
   }
 
-  reviewChangeRequest(
+  async reviewChangeRequest(
     requestId: string,
     reviewerUserId: string,
     decision: 'approved' | 'rejected',
     reviewNotes?: string,
   ) {
-    return this.prisma.destinationChangeRequest.update({
-      where: { id: requestId },
-      data: { status: decision, reviewedByStaffId: reviewerUserId, reviewNotes },
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.destinationChangeRequest.update({
+        where: { id: requestId },
+        data: { status: decision, reviewedByStaffId: reviewerUserId, reviewNotes },
+      });
+      if (decision === 'approved' && updated.proposedPatch && typeof updated.proposedPatch === 'object') {
+        const parsedPatch = updateAdminDestinationSchema.safeParse(updated.proposedPatch);
+        if (parsedPatch.success && Object.keys(parsedPatch.data).length > 0) {
+          await tx.destination.update({
+            where: { id: updated.destinationId },
+            data: parsedPatch.data as Prisma.DestinationUncheckedUpdateInput,
+          });
+        }
+      }
+      return updated;
     });
   }
 }

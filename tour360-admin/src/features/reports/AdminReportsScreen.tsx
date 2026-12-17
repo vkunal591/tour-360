@@ -10,6 +10,7 @@ import { InspectRecordDialog } from '@/components/ui/InspectRecordDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { downloadReportCsv } from './helpers/reportsCsv.helper';
 import { useAdminReportsQueries } from './reports.api';
@@ -42,6 +43,7 @@ const AUDIT_COLUMNS: DataTableColumn<AuditLogRow>[] = [
 
 export function AdminReportsScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const searchParams = useSearchParams();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } =
     useTableQueryState({ initialTab: searchParams.get('tab') ?? 'revenue' });
@@ -52,7 +54,8 @@ export function AdminReportsScreen() {
     setPage(1);
   }, [searchParams, setActiveTab, setPage]);
 
-  const { report, loadingReport, auditLogs, loadingAudit } = useAdminReportsQueries(accessToken, dateRange);
+  const { report, loadingReport, reportError, refetchReport, auditLogs, loadingAudit, auditError, refetchAudit } =
+    useAdminReportsQueries(accessToken, dateRange);
 
   const filteredRevenue = useFilteredRows({
     rows: report.branchBreakdown,
@@ -96,6 +99,12 @@ export function AdminReportsScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search branch, country, or audit action..."
         searchValue={searchQuery} onSearchChange={setSearchQuery} dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={resetFilters} isLoading={activeTab === 'revenue' ? loadingReport : loadingAudit}
+        errorMessage={
+          activeTab === 'revenue'
+            ? (reportError ? getErrorMessage(reportError) : null)
+            : (auditError ? getErrorMessage(auditError) : null)
+        }
+        onRetry={() => { void (activeTab === 'revenue' ? refetchReport() : refetchAudit()); }}
         totalItems={activeTab === 'revenue' ? filteredRevenue.length : filteredAudits.length}
         page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >

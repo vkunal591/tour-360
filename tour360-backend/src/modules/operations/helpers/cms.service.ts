@@ -5,9 +5,17 @@ import {
   type PublicSiteConfig,
 } from '@tour360/shared-contracts';
 import { BaseService } from '../../../core/base/base.service';
-import { getSiteConfig } from '../../../core/common/utils/site-capabilities';
+import {
+  getEffectivePricingConfig,
+  getSiteConfig,
+} from '../../../core/common/utils/site-capabilities';
 import { PrismaService } from '../../../core/database/prisma.service';
-import { filterPublicSiteConfig } from './site-config.helper';
+import {
+  fetchSiteConfigHistory,
+  filterPublicSiteConfig,
+  getGatewayReadinessStatus,
+  persistPricingSettings,
+} from './site-config.helper';
 import {
   CreateCmsBannerInput,
   CreateCouponInput,
@@ -32,6 +40,13 @@ export class CmsService extends BaseService {
     if (!config.features.promotions) return [];
     return this.prisma.cmsBanner.findMany({
       where: { isActive: true, ...(placement ? { placement } : {}) },
+      orderBy: [{ sortOrder: 'asc' }, { createdAtUtc: 'desc' }],
+    });
+  }
+
+  async listAdminBanners(placement?: string) {
+    return this.prisma.cmsBanner.findMany({
+      where: placement ? { placement } : undefined,
       orderBy: [{ sortOrder: 'asc' }, { createdAtUtc: 'desc' }],
     });
   }
@@ -93,16 +108,13 @@ export class CmsService extends BaseService {
   }
 
   async getPricingSettings() {
-    const record = await this.prisma.platformSetting.findUnique({
-      where: { key: 'pricing_config' },
-    });
-    return (
-      (record?.valueJson as Record<string, unknown>) ?? {
-        defaultPlatformBps: 1500,
-        franchisePlatformBps: 2000,
-        gstPercent: 18,
-      }
-    );
+    const pricing = await getEffectivePricingConfig(this.prisma);
+    return {
+      defaultPlatformBps: pricing.defaultPlatformBps,
+      franchisePlatformBps: pricing.franchisePlatformBps,
+      gstPercent: pricing.gstPercent,
+      gatewayStatus: getGatewayReadinessStatus(),
+    };
   }
 
   async savePricingSettings(staffId: string, body: PricingSettingsInput) {
@@ -111,16 +123,7 @@ export class CmsService extends BaseService {
       body,
       'Invalid pricing settings payload',
     );
-    await this.prisma.platformSetting.upsert({
-      where: { key: 'pricing_config' },
-      update: { valueJson: payload as Prisma.InputJsonValue, updatedByStaffId: staffId },
-      create: {
-        key: 'pricing_config',
-        valueJson: payload as Prisma.InputJsonValue,
-        updatedByStaffId: staffId,
-      },
-    });
-    return payload;
+    return persistPricingSettings(this.prisma, staffId, payload);
   }
 
   async getAdminSiteConfig(): Promise<PublicSiteConfig> {
@@ -165,5 +168,9 @@ export class CmsService extends BaseService {
       });
     });
     return config;
+  }
+
+  getSiteConfigHistory() {
+    return fetchSiteConfigHistory(this.prisma);
   }
 }

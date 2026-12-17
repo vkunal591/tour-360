@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULT_BESPOKE_FORM_CONFIG } from '../constants/bespokeFormConfig';
 import { SUPPORTED_CURRENCY_CODES, type CurrencyCode } from '../constants/currencies';
 import {
   DEFAULT_HERO_CONFIG,
@@ -6,6 +7,7 @@ import {
   DEFAULT_WHY_TOUR360_CONFIG,
 } from '../constants/publicSiteConfig';
 import { ICON_NAMES } from '../constants/themeTokens';
+import { bespokeFormSchema } from './bespoke-config.schema';
 
 const HOMEPAGE_SECTION_IDS = [
   'hero', 'featuredDestinations', 'globalExploration', 'packages',
@@ -58,6 +60,7 @@ export const homepageSectionSchema = z.object({
 export const publicSiteConfigSchema = z.object({
   version: z.literal(1),
   homepageSections: z.array(homepageSectionSchema).max(20).optional(),
+  bespokeForm: bespokeFormSchema.default(DEFAULT_BESPOKE_FORM_CONFIG),
   headerGroups: z.array(publicSiteGroupSchema).max(12),
   footerGroups: z.array(publicSiteGroupSchema).max(12),
   hero: z.object({

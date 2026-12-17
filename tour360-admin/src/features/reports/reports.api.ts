@@ -31,7 +31,11 @@ export function useAdminReportsQueries(accessToken: string | null, dateRange: Da
   return {
     report: reportQuery.data ?? EMPTY_REPORT,
     loadingReport: reportQuery.isLoading,
+    reportError: reportQuery.isError ? reportQuery.error : null,
+    refetchReport: reportQuery.refetch,
     auditLogs: auditQuery.data ?? [],
     loadingAudit: auditQuery.isLoading,
+    auditError: auditQuery.isError ? auditQuery.error : null,
+    refetchAudit: auditQuery.refetch,
   };
 }

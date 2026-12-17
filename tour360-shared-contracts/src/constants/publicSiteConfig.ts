@@ -1,4 +1,8 @@
-import type { HeroConfig, HomepageSectionConfig, PublicSiteConfig, WhyTour360Config } from '../types/api';
+import type { HeroConfig, HomepageSectionConfig, PublicSiteConfig } from '../types/api';
+import { DEFAULT_BESPOKE_FORM_CONFIG } from './bespokeFormConfig';
+import { DEFAULT_HERO_BANNERS } from './heroPanoramas';
+import { DEFAULT_WHY_TOUR360_CONFIG } from './whyTour360Config';
+export { DEFAULT_WHY_TOUR360_CONFIG };
 
 export const DEFAULT_HERO_CONFIG: HeroConfig = {
   enabled: true,
@@ -7,14 +11,7 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
   overlayOpacity: 0.45,
   showControls: true,
   showSearch: true,
-  banners: [],
-};
-
-export const DEFAULT_WHY_TOUR360_CONFIG: WhyTour360Config = {
-  enabled: true,
-  heading: 'Why Tour360',
-  subtitle: '',
-  cards: [],
+  banners: DEFAULT_HERO_BANNERS,
 };
 
 export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
@@ -224,6 +221,7 @@ export const DEFAULT_PUBLIC_SITE_CONFIG: PublicSiteConfig = {
   hero: DEFAULT_HERO_CONFIG,
   whyTour360: DEFAULT_WHY_TOUR360_CONFIG,
   homepageSections: DEFAULT_HOMEPAGE_SECTIONS,
+  bespokeForm: DEFAULT_BESPOKE_FORM_CONFIG,
   features: DEFAULT_SITE_FEATURE_FLAGS,
   enabledLanguages: ['en', 'hi'],
   enabledCurrencies: ['INR', 'USD', 'EUR', 'GBP', 'AED', 'JPY'],

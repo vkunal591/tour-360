@@ -1,4 +1,9 @@
-import { ApprovalStatus, PrismaClient, UserType } from '@prisma/client';
+import { ApprovalStatus, Prisma, PrismaClient, UserType } from '@prisma/client';
+import {
+  DEFAULT_BESPOKE_FORM_CONFIG,
+  DEFAULT_PUBLIC_SITE_CONFIG,
+  DEFAULT_WHY_TOUR360_CONFIG,
+} from '@tour360/shared-contracts';
 import { SeededBranches } from './branches.seed';
 import { SeededCustomers } from './customers.seed';
 import { SeededDestinations } from './destinations.seed';
@@ -141,6 +146,49 @@ export async function seedAuditAndConfig(
     create: {
       key: 'pricing_config',
       valueJson: { defaultPlatformBps: 1500, franchisePlatformBps: 2000, gstPercent: 18 },
+      updatedByStaffId: staff.superAdmin.id,
+    },
+  });
+
+  const existingSiteConfig = await prisma.platformSetting.findUnique({
+    where: { key: 'public_site_config' },
+  });
+  const storedJson = existingSiteConfig?.valueJson as
+    | ({
+        hero?: { banners?: unknown[] };
+        whyTour360?: { cards?: unknown[] };
+        bespokeForm?: unknown;
+      } & Record<string, unknown>)
+    | undefined;
+  const hasStoredBanners =
+    Array.isArray(storedJson?.hero?.banners) && storedJson.hero.banners.length > 0;
+  const needsBespokeForm = Boolean(existingSiteConfig && !storedJson?.bespokeForm);
+  const needsWhyCards = Boolean(
+    existingSiteConfig &&
+      (!Array.isArray(storedJson?.whyTour360?.cards) ||
+        storedJson.whyTour360.cards.length === 0),
+  );
+
+  await prisma.platformSetting.upsert({
+    where: { key: 'public_site_config' },
+    update: hasStoredBanners
+      ? needsBespokeForm || needsWhyCards
+        ? {
+            valueJson: {
+              ...storedJson,
+              ...(needsBespokeForm ? { bespokeForm: DEFAULT_BESPOKE_FORM_CONFIG } : {}),
+              ...(needsWhyCards ? { whyTour360: DEFAULT_WHY_TOUR360_CONFIG } : {}),
+            } as unknown as Prisma.InputJsonValue,
+            updatedByStaffId: staff.superAdmin.id,
+          }
+        : {}
+      : {
+          valueJson: DEFAULT_PUBLIC_SITE_CONFIG as unknown as Prisma.InputJsonValue,
+          updatedByStaffId: staff.superAdmin.id,
+        },
+    create: {
+      key: 'public_site_config',
+      valueJson: DEFAULT_PUBLIC_SITE_CONFIG as unknown as Prisma.InputJsonValue,
       updatedByStaffId: staff.superAdmin.id,
     },
   });

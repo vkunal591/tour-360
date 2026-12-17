@@ -8,7 +8,7 @@ export const BRANCH_ROUTE_PERMISSIONS: Record<string, PermissionKey[]> = {
   '/branch-panel/guides': [PERMISSIONS.BRANCH_READ, PERMISSIONS.SCHEDULE_MANAGE],
   '/branch-panel/live-console': [PERMISSIONS.SESSION_OPERATE],
   '/branch-panel/orders': [PERMISSIONS.INVENTORY_READ, PERMISSIONS.ORDER_READ],
-  '/branch-panel/submissions': [PERMISSIONS.DESTINATION_SUBMIT, PERMISSIONS.PACKAGE_SUBMIT],
+  '/branch-panel/submissions': [PERMISSIONS.DESTINATION_SUBMIT, PERMISSIONS.PACKAGE_SUBMIT, PERMISSIONS.PRODUCT_SUBMIT],
   '/branch-panel/finance': [PERMISSIONS.FINANCE_BRANCH_READ],
   '/branch-panel/profile': [PERMISSIONS.BRANCH_READ],
 };
@@ -21,7 +21,13 @@ export function buildBranchNavItems(params: {
   const { isGuide, ownershipType, isGlobalScope } = params;
   return [
     ...(!isGuide
-      ? [{ id: 'branch-dashboard', label: 'Dashboard', icon: 'layoutDashboard' as const, href: '/branch-panel' }]
+      ? [{
+          id: 'branch-dashboard',
+          label: 'Dashboard',
+          icon: 'layoutDashboard' as const,
+          href: '/branch-panel',
+          permissions: [PERMISSIONS.BOOKING_READ, PERMISSIONS.SESSION_OPERATE],
+        }]
       : []),
     {
       id: 'branch-ops',
@@ -41,8 +47,8 @@ export function buildBranchNavItems(params: {
       label: isGuide ? 'My Schedule' : 'Team & Guides',
       icon: 'users',
       children: [
-        ...(!isGuide ? [{ label: 'Branch Employees', href: '/branch-panel/employees', permission: PERMISSIONS.BRANCH_READ }] : []),
-        { label: isGuide ? 'My Availability Windows' : 'Local Guides & Schedules', href: '/branch-panel/guides', permission: PERMISSIONS.SCHEDULE_MANAGE },
+        ...(!isGuide ? [{ label: 'Branch Employees', href: '/branch-panel/employees', permissions: [PERMISSIONS.EMPLOYEE_MANAGE, PERMISSIONS.BRANCH_READ] }] : []),
+        { label: isGuide ? 'My Availability Windows' : 'Local Guides & Schedules', href: '/branch-panel/guides', permissions: [PERMISSIONS.BRANCH_READ, PERMISSIONS.SCHEDULE_MANAGE] },
       ],
     },
     ...(!isGuide
@@ -62,8 +68,8 @@ export function buildBranchNavItems(params: {
           label: 'Branch Submissions',
           icon: 'upload' as const,
           children: [
-            { label: 'All Submissions', href: '/branch-panel/submissions', permission: PERMISSIONS.BRANCH_READ },
-            { label: 'Pending Review', href: '/branch-panel/submissions?tab=pending_approval', permission: PERMISSIONS.BRANCH_READ },
+            { label: 'All Submissions', href: '/branch-panel/submissions', permissions: [PERMISSIONS.DESTINATION_SUBMIT, PERMISSIONS.PACKAGE_SUBMIT, PERMISSIONS.PRODUCT_SUBMIT] },
+            { label: 'Pending Review', href: '/branch-panel/submissions?tab=pending_approval', permissions: [PERMISSIONS.DESTINATION_SUBMIT, PERMISSIONS.PACKAGE_SUBMIT, PERMISSIONS.PRODUCT_SUBMIT] },
           ],
         }]
       : []),

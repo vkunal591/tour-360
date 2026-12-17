@@ -10,9 +10,11 @@ import type { DashboardRecord } from '../dashboard.model';
 export function AdminDashboardOpsTable({
   rows,
   onSelectRecord,
+  onNavigateRecord,
 }: {
   rows: DashboardRecord[];
   onSelectRecord: (record: DashboardRecord) => void;
+  onNavigateRecord?: (record: DashboardRecord) => void;
 }) {
   const { formatPrice } = useAppTranslation();
 
@@ -62,7 +64,7 @@ export function AdminDashboardOpsTable({
               <RowActionMenu
                 actions={[
                   { label: 'Inspect Details', icon: 'eye', onClick: () => onSelectRecord(row) },
-                  { label: 'Manage in Bookings', icon: 'calendar', hidden: row.modeKey === 'order', onClick: () => onSelectRecord(row) },
+                  { label: 'Manage in Bookings', icon: 'calendar', hidden: row.modeKey === 'order', onClick: () => (onNavigateRecord ? onNavigateRecord(row) : onSelectRecord(row)) },
                 ]}
               />
             </td>

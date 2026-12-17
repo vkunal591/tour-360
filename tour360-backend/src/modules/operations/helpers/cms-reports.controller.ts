@@ -42,6 +42,13 @@ export class CmsReportsController extends BaseController {
 
   @ApiBearerAuth()
   @RequirePermissions(PERMISSIONS.MARKETING_MANAGE)
+  @Get('admin/cms/banners')
+  listAdminBanners(@Query('placement') placement?: string) {
+    return this.cmsService.listAdminBanners(placement);
+  }
+
+  @ApiBearerAuth()
+  @RequirePermissions(PERMISSIONS.MARKETING_MANAGE)
   @Post('admin/cms/banners')
   createBanner(@Body() body: CreateCmsBannerInput) {
     return this.cmsService.createCmsBanner(body);
@@ -104,6 +111,13 @@ export class CmsReportsController extends BaseController {
   @Get('admin/settings/site-config')
   getAdminSiteConfig() {
     return this.cmsService.getAdminSiteConfig();
+  }
+
+  @ApiBearerAuth()
+  @RequirePermissions(PERMISSIONS.SETTINGS_MANAGE)
+  @Get('admin/settings/site-config/history')
+  getSiteConfigHistory() {
+    return this.cmsService.getSiteConfigHistory();
   }
 
   @ApiBearerAuth()

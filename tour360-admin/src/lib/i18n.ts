@@ -49,7 +49,11 @@ export function useAppTranslation() {
   const getErrorMessage = useCallback(
     (err: unknown): string => {
       if (err instanceof NormalizedApiError) {
-        return t(`errors.${err.code satisfies ErrorCode}`);
+        const mapped = t(`errors.${err.code satisfies ErrorCode}`);
+        const msg = err.message?.trim();
+        const isGeneric = !msg || msg === err.code || ['Bad Request', 'Conflict', 'Not Found', 'Forbidden', 'Unauthorized'].includes(msg);
+        if (!isGeneric && err.code !== 'SERVER_ERROR') return msg;
+        return mapped;
       }
       if (err instanceof Error) return err.message;
       return t('errors.SERVER_ERROR');

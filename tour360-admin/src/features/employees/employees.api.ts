@@ -35,6 +35,8 @@ export function useAdminEmployeesQueries(accessToken: string | null) {
   return {
     staffList: staff.data ?? [],
     isLoading: staff.isLoading,
+    error: staff.isError ? staff.error : null,
+    refetch: staff.refetch,
     roles: roles.data ?? [],
     branches: branches.data ?? [],
     geoNodes: geoNodes.data ?? [],
@@ -51,5 +53,7 @@ export function useBranchEmployeesQuery(accessToken: string | null) {
   return {
     employees: query.data ?? [],
     isLoading: query.isLoading,
+    error: query.isError ? query.error : null,
+    refetch: query.refetch,
   };
 }

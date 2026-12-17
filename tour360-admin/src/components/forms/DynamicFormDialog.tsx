@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AdminIconName } from '../ui/AppIcon';
 import { FormDialog } from '../ui/FormDialog';
 import type { DialogSize } from '../ui/ResponsiveDialog';
@@ -42,6 +42,7 @@ interface DynamicFormDialogProps<TForm> {
   pendingLabel?: string;
   isPending?: boolean;
   submitDisabled?: boolean;
+  errors?: Partial<Record<keyof TForm & string, string>>;
   onClose: () => void;
   onChange: (next: TForm) => void;
   onSubmit: () => void;
@@ -50,14 +51,26 @@ interface DynamicFormDialogProps<TForm> {
 
 export function DynamicFormDialog<TForm>({
   open, title, subtitle, size = 'md', form, fields, columns = 2,
-  submitLabel, pendingLabel, isPending, submitDisabled,
+  submitLabel, pendingLabel, isPending, submitDisabled, errors,
   onClose, onChange, onSubmit, children,
 }: DynamicFormDialogProps<TForm>) {
+  const [numericDrafts, setNumericDrafts] = useState<Record<string, string>>({});
   const visibleFields = fields.filter((f) => !f.hidden?.(form));
 
+  useEffect(() => {
+    if (!open) setNumericDrafts({});
+  }, [open]);
+
   const setField = (field: DynamicFieldConfig<TForm>, raw: string | boolean) => {
-    const val = field.type === 'number' ? Number(raw) : raw;
-    onChange({ ...form, [field.key]: val });
+    if (field.type === 'number') {
+      const str = String(raw);
+      setNumericDrafts((prev) => ({ ...prev, [field.key]: str }));
+      if (str.trim() === '' || str === '-' || str.endsWith('.')) return;
+      const parsed = Number(str);
+      if (!Number.isNaN(parsed)) onChange({ ...form, [field.key]: parsed });
+      return;
+    }
+    onChange({ ...form, [field.key]: raw });
   };
 
   return (
@@ -69,7 +82,8 @@ export function DynamicFormDialog<TForm>({
       <div className={columns === 2 ? 'grid grid-cols-1 gap-4 sm:grid-cols-2' : 'space-y-4'}>
         {visibleFields.map((f) => {
           const rawVal = (form as Record<string, unknown>)[f.key];
-          const val = String(rawVal ?? '');
+          const val = f.type === 'number' && f.key in numericDrafts ? numericDrafts[f.key] : String(rawVal ?? '');
+          const fieldError = errors?.[f.key];
           const spanClass = columns === 2 && f.colSpan === 2 ? 'sm:col-span-2' : '';
 
           return (
@@ -81,7 +95,7 @@ export function DynamicFormDialog<TForm>({
               )}
               <div className={spanClass}>
                 {f.type === 'select' ? (
-                  <ControlledSelect label={f.label} value={val} options={f.options ?? []} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
+                  <ControlledSelect label={f.label} value={val} error={fieldError} options={f.options ?? []} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
                 ) : f.type === 'segmented' ? (
                   <ControlledSegmentedControl label={f.label} value={val} options={f.options ?? []} helperText={f.helperText} onValueChange={(n) => setField(f, n)} />
                 ) : f.type === 'switch' ? (
@@ -89,9 +103,9 @@ export function DynamicFormDialog<TForm>({
                 ) : f.type === 'tags' ? (
                   <ControlledTagChips label={f.label} value={val} placeholder={f.placeholder} helperText={f.helperText} onValueChange={(n) => setField(f, n)} />
                 ) : f.type === 'textarea' ? (
-                  <ControlledTextarea label={f.label} value={val} rows={f.rows} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
+                  <ControlledTextarea label={f.label} value={val} error={fieldError} rows={f.rows} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
                 ) : (
-                  <ControlledInput type={f.type} icon={f.icon} label={f.label} value={val} min={f.min} max={f.max} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
+                  <ControlledInput type={f.type} icon={f.icon} label={f.label} value={val} error={fieldError} min={f.min} max={f.max} placeholder={f.placeholder} helperText={f.helperText} required={f.required} className={f.className} onValueChange={(n) => setField(f, n)} />
                 )}
               </div>
             </React.Fragment>

@@ -57,6 +57,7 @@ export const ENDPOINTS = {
     PARTICIPANTS: (id: string) => `${API_PREFIX}/sessions/${id}/participants`,
     PLAYBACK: (id: string) => `${API_PREFIX}/sessions/${id}/playback`,
     VR_HANDOFF: (id: string) => `${API_PREFIX}/sessions/${id}/vr-handoff`,
+    HOTSPOT_TRIGGER: (id: string) => `${API_PREFIX}/sessions/${id}/hotspots/trigger`,
   },
   MARKETPLACE: {
     PRODUCTS: `${API_PREFIX}/products`,
@@ -119,6 +120,7 @@ export const ENDPOINTS = {
     BRANCH_APPROVE: (id: string) => `${API_PREFIX}/admin/branches/${id}/approve`,
     FRANCHISES: `${API_PREFIX}/admin/franchises`,
     FRANCHISE_APPROVE: (id: string) => `${API_PREFIX}/admin/franchises/${id}/approve`,
+    FRANCHISE_VIOLATIONS: (id: string) => `${API_PREFIX}/admin/franchises/${id}/violations`,
     SUBMISSIONS: `${API_PREFIX}/admin/submissions`,
     SUBMISSION_ACTION: (
       type: 'destination' | 'tour' | 'package' | 'product',
@@ -149,10 +151,18 @@ export const ENDPOINTS = {
     PRICING_RULES: `${API_PREFIX}/admin/pricing/rules`,
     SETTINGS_PRICING: `${API_PREFIX}/admin/settings/pricing`,
     SETTINGS_SITE_CONFIG: `${API_PREFIX}/admin/settings/site-config`,
+    SETTINGS_SITE_CONFIG_HISTORY: `${API_PREFIX}/admin/settings/site-config/history`,
     BOOKINGS: `${API_PREFIX}/admin/bookings`,
     BOOKING_REASSIGN_BRANCH: (id: string) =>
       `${API_PREFIX}/admin/bookings/${id}/reassign-branch`,
+    ACTIVITY_REQUEST_QUOTE: (id: string) =>
+      `${API_PREFIX}/admin/activity-requests/${id}/quote`,
+    ACTIVITY_REQUEST_APPROVE: (id: string) =>
+      `${API_PREFIX}/admin/activity-requests/${id}/approve`,
+    ACTIVITY_REQUEST_REJECT: (id: string) =>
+      `${API_PREFIX}/admin/activity-requests/${id}/reject`,
     PAYMENT_REFUND: (id: string) => `${API_PREFIX}/admin/payments/${id}/refund`,
+    PAYMENTS: `${API_PREFIX}/admin/payments`,
     REFUNDS: `${API_PREFIX}/admin/refunds`,
     PRODUCTS: `${API_PREFIX}/admin/products`,
     INVENTORY_ALLOCATE: `${API_PREFIX}/admin/inventory/allocate`,
@@ -160,8 +170,12 @@ export const ENDPOINTS = {
     COMMISSIONS: `${API_PREFIX}/admin/commissions`,
     PAYOUTS: `${API_PREFIX}/admin/payouts`,
     SUPPORT_TICKETS: `${API_PREFIX}/admin/support/tickets`,
+    SUPPORT_TICKET_DETAIL: (id: string) => `${API_PREFIX}/admin/support/tickets/${id}`,
     QUALITY_SCORECARDS: `${API_PREFIX}/admin/quality/scorecards`,
+    BANNERS: `${API_PREFIX}/admin/cms/banners`,
+    BANNER_DETAIL: (id: string) => `${API_PREFIX}/admin/cms/banners/${id}`,
     COUPONS: `${API_PREFIX}/admin/coupons`,
+    COUPON_DETAIL: (id: string) => `${API_PREFIX}/admin/coupons/${id}`,
     REPORTS: `${API_PREFIX}/admin/reports`,
     AUDIT_LOGS: `${API_PREFIX}/admin/audit-logs`,
     APPROVAL_LOGS: `${API_PREFIX}/admin/approval-logs`,

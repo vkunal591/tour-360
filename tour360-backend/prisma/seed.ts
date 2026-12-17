@@ -1,6 +1,8 @@
 import { PrismaClient } from '@prisma/client';
 import { seedAuditAndConfig } from './seeds/audit-notifications.seed';
 import { seedBookings } from './seeds/bookings.seed';
+import { seedNalandaKhandarCommerce } from './seeds/nalanda-khandar-commerce.seed';
+import { seedNalandaKhandarSetup } from './seeds/nalanda-khandar-setup.seed';
 import { seedBranches } from './seeds/branches.seed';
 import { seedCustomers } from './seeds/customers.seed';
 import { seedDestinations } from './seeds/destinations.seed';
@@ -36,20 +38,10 @@ async function main() {
 
   await seedOperations(prisma, customers, branches, staff, bookings, pkgs, products, orders);
   await seedAuditAndConfig(prisma, branches, staff, dests, products, payments, guides, customers);
+  const nalandaSetup = await seedNalandaKhandarSetup(prisma, geo, roleIdBySlug);
+  await seedNalandaKhandarCommerce(prisma, customers, nalandaSetup);
 
-  console.log('Comprehensive demo dataset seeded across all Tour360 actors & modules:', {
-    branches: 4,
-    staff: 7,
-    customers: 4,
-    guides: 6,
-    destinations: 5,
-    tourPackages: 5,
-    tourSessions: 4,
-    bookings: 4,
-    products: 4,
-    orders: 3,
-    tickets: 3,
-  });
+  console.log('Comprehensive demo dataset seeded across all Tour360 actors, Bihar Nalanda Khandar & modules.');
 }
 
 main()

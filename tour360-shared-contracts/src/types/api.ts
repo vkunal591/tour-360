@@ -109,6 +109,47 @@ export interface HomepageSectionConfig {
   maxItems?: number;
 }
 
+export interface BespokeSessionModeOption {
+  id: 'private' | 'family' | 'group' | 'custom';
+  label: string;
+  enabled: boolean;
+}
+
+export interface BespokeTimeWindowOption {
+  id: string;
+  label: string;
+  startTimeUtc: string;
+  enabled: boolean;
+}
+
+export interface BespokePacingStyleOption {
+  id: string;
+  label: string;
+  enabled: boolean;
+}
+
+export interface BespokeActivityOption {
+  id: string;
+  label: string;
+  extraMinor: number;
+  enabled: boolean;
+}
+
+export interface BespokeFormConfig {
+  sectionTitle: string;
+  sectionSubtitle: string;
+  ctaLabel: string;
+  notesPlaceholder: string;
+  couponPlaceholder: string;
+  maxGuests: number;
+  customFeeMinor: number;
+  allowTravelerNameEdit: boolean;
+  sessionModes: BespokeSessionModeOption[];
+  timeWindows: BespokeTimeWindowOption[];
+  pacingStyles: BespokePacingStyleOption[];
+  customActivityOptions: BespokeActivityOption[];
+}
+
 export interface PublicSiteConfig {
   version: 1;
   headerGroups: PublicSiteNavGroup[];
@@ -116,6 +157,7 @@ export interface PublicSiteConfig {
   hero: HeroConfig;
   whyTour360: WhyTour360Config;
   homepageSections?: HomepageSectionConfig[];
+  bespokeForm?: BespokeFormConfig;
   features: SiteFeatureFlags;
   enabledLanguages: LanguageCode[];
   enabledCurrencies: CurrencyCode[];

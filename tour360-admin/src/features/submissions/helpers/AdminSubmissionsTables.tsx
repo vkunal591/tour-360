@@ -28,7 +28,7 @@ export function SubmissionsQueueTable({
   page: number;
   pageSize: number;
   onInspect: (item: SubmissionItem) => void;
-  onTransition: (item: SubmissionItem, action: 'approve' | 'publish') => void;
+  onTransition: (item: SubmissionItem, action: 'review' | 'approve' | 'publish') => void;
   onReject: (item: SubmissionItem) => void;
 }) {
   return (
@@ -40,6 +40,7 @@ export function SubmissionsQueueTable({
       pageSize={pageSize}
       rowActions={(item) => [
         { label: 'Inspect Details', icon: 'eye', onClick: () => onInspect(item) },
+        { label: 'Submit for Review', icon: 'sliders', hidden: item.status !== 'draft', onClick: () => onTransition(item, 'review') },
         { label: 'Approve Submission', icon: 'check', variant: 'success', hidden: item.status !== 'pending_approval', onClick: () => onTransition(item, 'approve') },
         { label: 'Publish Live', icon: 'globe', variant: 'success', hidden: item.status !== 'approved', onClick: () => onTransition(item, 'publish') },
         { label: 'Reject with Reason', icon: 'xCircle', variant: 'danger', hidden: item.status !== 'pending_approval', onClick: () => onReject(item) },

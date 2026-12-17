@@ -37,7 +37,7 @@ interface ResponsiveDialogProps {
 
 export function ResponsiveDialog({
   open, onClose, title, subtitle, icon, badge,
-  size = 'md', variant = 'modal', zIndexClass = 'z-50', footer, children,
+  size = 'md', variant = 'modal', zIndexClass = 'z-[75]', footer, children,
 }: ResponsiveDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -81,7 +81,7 @@ export function ResponsiveDialog({
       {open && (
         <div
           onClick={onClose}
-          className={`fixed inset-0 ${zIndexClass} flex ${isDrawer ? 'justify-end' : 'items-end justify-center p-0 sm:items-center sm:p-4'} bg-black/60 backdrop-blur-[3px]`}
+          className={`fixed inset-0 ${zIndexClass} flex ${isDrawer ? 'justify-end' : 'items-end justify-center p-0 sm:items-center sm:p-4'} bg-black/70`}
         >
           <motion.div
             ref={dialogRef}

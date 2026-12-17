@@ -23,6 +23,8 @@ export function useAdminGuidesQueries(accessToken: string | null) {
   return {
     guides: guidesQuery.data ?? [],
     isLoading: guidesQuery.isLoading,
+    error: guidesQuery.isError ? guidesQuery.error : null,
+    refetch: guidesQuery.refetch,
     branches: branchesQuery.data ?? [],
   };
 }
@@ -45,6 +47,8 @@ export function useBranchGuidesQueries(accessToken: string | null) {
   return {
     guides: guidesQuery.data ?? [],
     isLoading: guidesQuery.isLoading,
+    error: guidesQuery.isError ? guidesQuery.error : null,
+    refetch: guidesQuery.refetch,
     destinations: destinationsQuery.data ?? [],
   };
 }

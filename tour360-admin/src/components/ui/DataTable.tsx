@@ -63,8 +63,9 @@ export function DataTable<T>({
         <tr>
           {columns.map((col) => {
             const activeSort = sortState?.key === col.key ? sortState.dir : null;
+            const ariaSort = col.sortValue ? (activeSort === 'asc' ? 'ascending' : activeSort === 'desc' ? 'descending' : 'none') : undefined;
             return (
-              <th key={col.key} className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : ''} ${col.className ?? ''}`}>
+              <th key={col.key} aria-sort={ariaSort} className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : ''} ${col.className ?? ''}`}>
                 {col.sortValue ? (
                   <button
                     type="button"
@@ -89,8 +90,15 @@ export function DataTable<T>({
         {visibleRows.map((row) => (
           <tr
             key={rowKey(row)}
+            tabIndex={onRowClick ? 0 : undefined}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
-            className={onRowClick ? 'cursor-pointer hover:bg-primary/[0.035]' : 'hover:bg-primary/[0.025]'}
+            onKeyDown={onRowClick ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onRowClick(row);
+              }
+            } : undefined}
+            className={onRowClick ? 'cursor-pointer hover:bg-primary/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30' : 'hover:bg-primary/[0.025]'}
           >
             {columns.map((col) => (
               <td key={col.key} className={`px-4 py-3.5 ${col.align === 'right' ? 'text-right' : ''} ${col.className ?? ''}`}>

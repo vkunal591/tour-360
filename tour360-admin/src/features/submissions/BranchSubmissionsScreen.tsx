@@ -27,7 +27,7 @@ const BRANCH_SUB_COLUMNS: DataTableColumn<UnifiedSubmission>[] = [
 ];
 
 export function BranchSubmissionsScreen() {
-  const { t, formatPrice } = useAppTranslation();
+  const { t, formatPrice, getErrorMessage } = useAppTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
   const searchParams = useSearchParams();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState({ initialTab: searchParams.get('tab') ?? 'all' });
@@ -39,7 +39,7 @@ export function BranchSubmissionsScreen() {
   const [destForm, setDestForm] = useState(EMPTY_BRANCH_DEST_FORM);
   const [prodForm, setProdForm] = useState(EMPTY_BRANCH_PRODUCT_FORM);
 
-  const { data, isLoading, destinations, geoNodes } = useBranchSubmissionsQueries(accessToken);
+  const { data, isLoading, error, refetch, destinations, geoNodes } = useBranchSubmissionsQueries(accessToken);
 
   const submissions: UnifiedSubmission[] = useMemo(() => {
     if (!data) return [];
@@ -100,7 +100,7 @@ export function BranchSubmissionsScreen() {
         title="Branch Submission History"
         tabs={[{ key: 'all', label: 'All Items' }, { key: 'pending_approval', label: 'Pending Approval' }, { key: 'destination', label: 'Destinations' }, { key: 'package', label: 'Packages' }, { key: 'product', label: 'Products' }]}
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search submitted title or metadata..." searchValue={searchQuery} onSearchChange={setSearchQuery}
-        onReset={() => { setActiveTab('all'); resetFilters(); }} isLoading={isLoading} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
+        onReset={() => { setActiveTab('all'); resetFilters(); }} isLoading={isLoading} errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }} totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
       >
         <DataTable
           rows={filtered}

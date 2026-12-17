@@ -77,6 +77,8 @@ export function useDestinationsCatalogQueries(accessToken: string | null) {
     branches: branches.data ?? [],
     guides: guides.data ?? [],
     isLoading: destinations.isLoading || packages.isLoading || sessions.isLoading,
+    error: destinations.isError ? destinations.error : packages.isError ? packages.error : sessions.isError ? sessions.error : changeRequests.isError ? changeRequests.error : null,
+    refetch: () => Promise.all([destinations.refetch(), packages.refetch(), sessions.refetch(), changeRequests.refetch()]),
   };
 }
 

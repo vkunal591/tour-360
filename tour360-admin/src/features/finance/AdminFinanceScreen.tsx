@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ENDPOINTS } from '@tour360/shared-contracts';
-import { DynamicFieldConfig, DynamicFormDialog } from '@/components/forms/DynamicFormDialog';
 import { AppButton } from '@/components/ui/AppButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTableCard } from '@/components/ui/DataTableCard';
@@ -13,18 +12,16 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useAdminFinanceQueries } from './finance.api';
-import { CommissionRow, EMPTY_REFUND_FORM, RefundFormState } from './finance.model';
+import { CommissionRow, EMPTY_REFUND_FORM } from './finance.model';
 import { CommissionsTable, PayoutsTable, RefundsTable } from './helpers/FinanceTabTables';
-
-const REFUND_FIELDS: DynamicFieldConfig<RefundFormState>[] = [
-  { key: 'paymentId', label: 'Payment UUID', type: 'text', placeholder: 'UUID of captured payment...', className: 'font-mono', colSpan: 2 },
-  { key: 'reason', label: 'Refund Policy Reason', type: 'textarea', rows: 3, colSpan: 2 },
-];
+import { RefundFormDialog } from './helpers/RefundFormDialog';
 
 export function AdminFinanceScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const searchParams = useSearchParams();
 
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, statusFilter: currencyFilter, setStatusFilter: setCurrencyFilter, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } =
@@ -40,7 +37,7 @@ export function AdminFinanceScreen() {
   const [inspectRow, setInspectRow] = useState<Record<string, unknown> | null>(null);
   const [confirmSettle, setConfirmSettle] = useState<CommissionRow | null>(null);
 
-  const { rows, refunds, payouts, isLoading } = useAdminFinanceQueries(accessToken);
+  const { rows, payments, refunds, payouts, isLoading, error, refetch } = useAdminFinanceQueries(accessToken);
 
   const settleMutation = useToastMutation({
     mutationFn: async (row: CommissionRow) => {
@@ -53,8 +50,12 @@ export function AdminFinanceScreen() {
   });
 
   const refundMutation = useToastMutation({
-    mutationFn: () => apiClient.post(ENDPOINTS.ADMIN.PAYMENT_REFUND(refundForm.paymentId.trim()), { reason: refundForm.reason.trim() }),
-    invalidateKeys: [['admin', 'refunds'], ['admin', 'commissions']],
+    mutationFn: () =>
+      apiClient.post(ENDPOINTS.ADMIN.PAYMENT_REFUND(refundForm.paymentId.trim()), {
+        reason: refundForm.reason.trim(),
+        amountMinor: refundForm.refundMode === 'partial' ? Number(refundForm.amountMinor) : undefined,
+      }),
+    invalidateKeys: [['admin', 'refunds'], ['admin', 'commissions'], ['admin', 'payments']],
     successMessage: 'Central refund processed cleanly.',
     onSuccess: () => { setRefundOpen(false); setRefundForm(EMPTY_REFUND_FORM); },
   });
@@ -73,7 +74,25 @@ export function AdminFinanceScreen() {
     },
   }, [activeTab, currencyFilter]);
 
-  const totalItems = activeTab === 'refunds' ? refunds.length : activeTab === 'payouts' ? payouts.length : filtered.length;
+  const filteredPayouts = useFilteredRows({
+    rows: payouts,
+    searchQuery,
+    dateRange,
+    getDate: (p) => p.createdAtUtc,
+    getSearchValues: (p) => [p.id, p.recipientId, p.recipientType, p.status],
+    predicate: (p) => currencyFilter === 'all' || p.currency === currencyFilter,
+  }, [currencyFilter]);
+
+  const filteredRefunds = useFilteredRows({
+    rows: refunds,
+    searchQuery,
+    dateRange,
+    getDate: (r) => r.createdAtUtc,
+    getSearchValues: (r) => [r.paymentId, r.reason, r.referenceType, r.status],
+    predicate: (r) => currencyFilter === 'all' || r.currency === currencyFilter,
+  }, [currencyFilter]);
+
+  const totalItems = activeTab === 'refunds' ? filteredRefunds.length : activeTab === 'payouts' ? filteredPayouts.length : filtered.length;
 
   return (
     <div className="space-y-5">
@@ -90,23 +109,27 @@ export function AdminFinanceScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search branch code, name, or source..."
         searchValue={searchQuery} onSearchChange={setSearchQuery} dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }} isLoading={isLoading}
+        errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
         totalItems={totalItems} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
         filterConfigs={[{ key: 'currency', ariaLabel: 'Currency filter', value: currencyFilter, onChange: setCurrencyFilter, options: [{ value: 'all', label: 'All Currencies' }, { value: 'INR', label: 'INR' }, { value: 'USD', label: 'USD' }, { value: 'EUR', label: 'EUR' }] }]}
       >
         {activeTab === 'payouts' ? (
-          <PayoutsTable rows={payouts} page={page} pageSize={pageSize} onInspect={setInspectRow} />
+          <PayoutsTable rows={filteredPayouts} page={page} pageSize={pageSize} onInspect={setInspectRow} />
         ) : activeTab === 'refunds' ? (
-          <RefundsTable rows={refunds} page={page} pageSize={pageSize} />
+          <RefundsTable rows={filteredRefunds} page={page} pageSize={pageSize} />
         ) : (
           <CommissionsTable rows={filtered} page={page} pageSize={pageSize} onInspect={setInspectRow} onSettle={setConfirmSettle} />
         )}
       </DataTableCard>
 
-      <DynamicFormDialog
-        open={refundOpen} onClose={() => setRefundOpen(false)} title="Process Central Refund" size="sm" columns={1}
-        form={refundForm} fields={REFUND_FIELDS} submitLabel="Submit Refund" pendingLabel="Processing..."
-        isPending={refundMutation.isPending} submitDisabled={!refundForm.paymentId.trim() || !refundForm.reason.trim()}
-        onChange={setRefundForm} onSubmit={() => refundMutation.mutate()}
+      <RefundFormDialog
+        open={refundOpen}
+        form={refundForm}
+        payments={payments}
+        isPending={refundMutation.isPending}
+        onClose={() => setRefundOpen(false)}
+        onChange={setRefundForm}
+        onSubmit={() => refundMutation.mutate()}
       />
 
       <ConfirmDialog

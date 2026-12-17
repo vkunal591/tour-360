@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AdminIconName, AppIcon } from './AppIcon';
 
@@ -30,6 +30,7 @@ interface ResponsiveDialogProps {
   badge?: React.ReactNode;
   size?: DialogSize;
   variant?: DialogVariant;
+  closeDisabled?: boolean;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -43,13 +44,17 @@ export function ResponsiveDialog({
   badge,
   size = 'md',
   variant = 'modal',
+  closeDisabled = false,
   footer,
   children,
 }: ResponsiveDialogProps) {
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !closeDisabled) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     const prevOverflow = document.body.style.overflow;
@@ -57,8 +62,9 @@ export function ResponsiveDialog({
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, closeDisabled]);
 
   const isDrawer = variant === 'drawer';
 
@@ -76,7 +82,7 @@ export function ResponsiveDialog({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            onClick={onClose}
+            onClick={() => { if (!closeDisabled) onClose(); }}
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-[3px]"
           />
 
@@ -112,9 +118,10 @@ export function ResponsiveDialog({
               </div>
               <button
                 type="button"
+                disabled={closeDisabled}
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-transparent text-text-muted transition hover:border-border hover:bg-elevated hover:text-text-primary"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-transparent text-text-muted transition hover:border-border hover:bg-elevated hover:text-text-primary disabled:opacity-40"
               >
                 <AppIcon name="x" size={16} />
               </button>

@@ -10,6 +10,7 @@ import { useFilteredRows } from '@/core/hooks/useFilteredRows';
 import { useTableQueryState } from '@/core/hooks/useTableQueryState';
 import { useToastMutation } from '@/core/hooks/useToastMutation';
 import { apiClient } from '@/lib/api';
+import { useAppTranslation } from '@/lib/i18n';
 import { useAuthStore } from '@/store/useAuthStore';
 import { TicketReplyDialog } from './helpers/TicketReplyDialog';
 import { useSupportTicketsQuery } from './support.api';
@@ -43,16 +44,17 @@ const TICKET_COLUMNS: DataTableColumn<SupportTicketRow>[] = [
 
 export function AdminSupportScreen() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { getErrorMessage } = useAppTranslation();
   const { activeTab, setActiveTab, searchQuery, setSearchQuery, statusFilter: priorityFilter, setStatusFilter: setPriorityFilter, dateRange, setDateRange, page, setPage, pageSize, setPageSize, resetFilters } = useTableQueryState();
 
   const [replyTarget, setReplyTarget] = useState<SupportTicketRow | null>(null);
   const [replyText, setReplyText] = useState('');
 
-  const { tickets, isLoading } = useSupportTicketsQuery(accessToken);
+  const { tickets, isLoading, error, refetch } = useSupportTicketsQuery(accessToken);
 
   const updateTicketMutation = useToastMutation({
     mutationFn: (input: { id: string; escalateToHeadOffice?: boolean; status?: string; replyMessage?: string }) =>
-      apiClient.patch(`${ENDPOINTS.ADMIN.SUPPORT_TICKETS}/${input.id}`, {
+      apiClient.patch(ENDPOINTS.ADMIN.SUPPORT_TICKET_DETAIL(input.id), {
         status: input.status, escalateToHeadOffice: input.escalateToHeadOffice, replyMessage: input.replyMessage, assignToSelf: true,
       }),
     invalidateKeys: [['admin', 'support-tickets']],
@@ -94,6 +96,7 @@ export function AdminSupportScreen() {
         activeTab={activeTab} onTabChange={setActiveTab} searchPlaceholder="Search ticket code, subject, or customer..."
         searchValue={searchQuery} onSearchChange={setSearchQuery} dateRange={dateRange} onDateRangeChange={setDateRange}
         onReset={() => { setActiveTab('all'); resetFilters(); }} isLoading={isLoading}
+        errorMessage={error ? getErrorMessage(error) : null} onRetry={() => { void refetch(); }}
         totalItems={filtered.length} page={page} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={setPageSize}
         filterConfigs={[{
           key: 'priority', ariaLabel: 'Priority filter', value: priorityFilter, onChange: setPriorityFilter,
@@ -104,8 +107,8 @@ export function AdminSupportScreen() {
           rows={filtered} columns={TICKET_COLUMNS} rowKey={(t) => t.id} page={page} pageSize={pageSize} minWidthClass="min-w-[680px]"
           rowActions={(t) => [
             { label: 'Open Thread & Reply', icon: 'send', onClick: () => setReplyTarget(t) },
-            { label: 'Escalate to Head Office', icon: 'shieldAlert', variant: 'danger', hidden: t.status === 'escalated', onClick: () => updateTicketMutation.mutate({ id: t.id, escalateToHeadOffice: true }) },
-            { label: 'Mark Resolved', icon: 'check', variant: 'success', hidden: t.status === 'resolved', onClick: () => updateTicketMutation.mutate({ id: t.id, status: 'resolved' }) },
+            { label: 'Escalate to Head Office', icon: 'shieldAlert', variant: 'danger', hidden: t.status === 'escalated' || t.status === 'resolved' || t.status === 'closed', onClick: () => updateTicketMutation.mutate({ id: t.id, escalateToHeadOffice: true }) },
+            { label: 'Mark Resolved', icon: 'check', variant: 'success', hidden: t.status === 'resolved' || t.status === 'closed', onClick: () => updateTicketMutation.mutate({ id: t.id, status: 'resolved' }) },
           ]}
         />
       </DataTableCard>
@@ -113,7 +116,11 @@ export function AdminSupportScreen() {
       <TicketReplyDialog
         ticket={replyTarget} replyText={replyText} isPending={updateTicketMutation.isPending}
         onClose={() => setReplyTarget(null)} onChangeReply={setReplyText}
-        onSubmit={() => replyTarget && updateTicketMutation.mutate({ id: replyTarget.id, replyMessage: replyText, status: 'in_progress' })}
+        onSubmit={() => replyTarget && updateTicketMutation.mutate({
+          id: replyTarget.id,
+          replyMessage: replyText,
+          status: replyTarget.status === 'escalated' ? 'escalated' : 'in_progress',
+        })}
       />
     </div>
   );

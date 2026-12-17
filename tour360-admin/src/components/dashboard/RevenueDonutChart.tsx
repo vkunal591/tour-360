@@ -15,6 +15,7 @@ interface RevenueDonutChartProps {
   totalFormatted: string;
   centerLabel?: string;
   deltaLabel?: string;
+  subtitleLabel?: string;
   filterOptions?: string[];
   selectedFilter?: string;
   onFilterChange?: (val: string) => void;
@@ -26,6 +27,7 @@ export function RevenueDonutChart({
   totalFormatted,
   centerLabel = 'Total',
   deltaLabel = '+18.4%',
+  subtitleLabel = 'across active records',
   filterOptions = ['By Service Type', 'By Ownership Type'],
   selectedFilter,
   onFilterChange,
@@ -45,6 +47,7 @@ export function RevenueDonutChart({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-bold text-text-primary">{title}</h2>
         <select
+          aria-label="Revenue breakdown filter"
           value={selectedFilter ?? filterOptions[0]}
           onChange={(e) => onFilterChange?.(e.target.value)}
           className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary outline-none"
@@ -63,7 +66,7 @@ export function RevenueDonutChart({
           <p className="text-xl font-bold text-text-primary">{totalFormatted}</p>
           <p className="text-[11px]">
             <span className="font-semibold text-success">{deltaLabel}</span>{' '}
-            <span className="text-text-muted">from last month</span>
+            <span className="text-text-muted">{subtitleLabel}</span>
           </p>
         </div>
 

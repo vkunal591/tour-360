@@ -9,12 +9,13 @@ const CONTROL_BASE =
 interface BaseControlledProps {
   label: string;
   helperText?: string;
+  error?: string;
   required?: boolean;
   className?: string;
 }
 
 function ControlledFieldGroup({
-  label, helperText, required, children,
+  label, helperText, error, required, children,
 }: BaseControlledProps & { children: React.ReactNode }) {
   return (
     <label className="block space-y-1.5 text-xs">
@@ -23,7 +24,11 @@ function ControlledFieldGroup({
         {required && <span className="ml-1 text-danger">*</span>}
       </span>
       {children}
-      {helperText && <span className="block text-[11px] leading-relaxed text-text-muted">{helperText}</span>}
+      {error ? (
+        <span className="block rounded-lg bg-danger-bg px-2.5 py-1 text-[11px] font-medium text-danger">{error}</span>
+      ) : helperText ? (
+        <span className="block text-[11px] leading-relaxed text-text-muted">{helperText}</span>
+      ) : null}
     </label>
   );
 }
@@ -36,23 +41,24 @@ interface ControlledInputProps
 }
 
 export function ControlledInput({
-  label, helperText, required, icon, type = 'text', className = '', onValueChange, ...props
+  label, helperText, error, required, icon, type = 'text', className = '', onValueChange, ...props
 }: ControlledInputProps) {
   const [revealPassword, setRevealPassword] = useState(false);
   const isPassword = type === 'password';
   const effectiveType = isPassword && revealPassword ? 'text' : type;
 
   return (
-    <ControlledFieldGroup label={label} helperText={helperText} required={required}>
+    <ControlledFieldGroup label={label} helperText={helperText} error={error} required={required}>
       <div className="relative">
         {icon && (
           <AppIcon name={icon} size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
         )}
         <input
           type={effectiveType}
+          aria-invalid={Boolean(error)}
           {...props}
           onChange={(e) => onValueChange(e.target.value)}
-          className={`${CONTROL_BASE} ${icon ? 'pl-9' : ''} ${isPassword ? 'pr-10' : ''} ${className}`}
+          className={`${CONTROL_BASE} ${error ? 'border-danger focus:border-danger focus:ring-danger/10' : ''} ${icon ? 'pl-9' : ''} ${isPassword ? 'pr-10' : ''} ${className}`}
         />
         {isPassword && (
           <button
@@ -84,14 +90,15 @@ interface ControlledSelectProps
 }
 
 export function ControlledSelect({
-  label, helperText, required, options, placeholder, className = '', onValueChange, ...props
+  label, helperText, error, required, options, placeholder, className = '', onValueChange, ...props
 }: ControlledSelectProps) {
   return (
-    <ControlledFieldGroup label={label} helperText={helperText} required={required}>
+    <ControlledFieldGroup label={label} helperText={helperText} error={error} required={required}>
       <select
+        aria-invalid={Boolean(error)}
         {...props}
         onChange={(e) => onValueChange(e.target.value)}
-        className={`${CONTROL_BASE} cursor-pointer bg-surface ${className}`}
+        className={`${CONTROL_BASE} cursor-pointer bg-surface ${error ? 'border-danger focus:border-danger focus:ring-danger/10' : ''} ${className}`}
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((opt) => (
@@ -109,15 +116,16 @@ interface ControlledTextareaProps
 }
 
 export function ControlledTextarea({
-  label, helperText, required, rows = 3, className = '', onValueChange, ...props
+  label, helperText, error, required, rows = 3, className = '', onValueChange, ...props
 }: ControlledTextareaProps) {
   return (
-    <ControlledFieldGroup label={label} helperText={helperText} required={required}>
+    <ControlledFieldGroup label={label} helperText={helperText} error={error} required={required}>
       <textarea
         rows={rows}
+        aria-invalid={Boolean(error)}
         {...props}
         onChange={(e) => onValueChange(e.target.value)}
-        className={`${CONTROL_BASE} ${className}`}
+        className={`${CONTROL_BASE} ${error ? 'border-danger focus:border-danger focus:ring-danger/10' : ''} ${className}`}
       />
     </ControlledFieldGroup>
   );
