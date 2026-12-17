@@ -104,10 +104,10 @@ export function BranchDashboardScreen() {
             title="Settlement Breakdown" totalFormatted={formatPrice(totalBranchShare, currency)} centerLabel="Net Share"
             deltaLabel={`${summary?.assignedBookingsCount ?? 0} bookings`} subtitleLabel="current cycle" filterOptions={['By Settlement Status']}
             slices={totalBranchShare > 0 ? [
-              { label: 'Eligible', value: eligible, displayAmount: formatPrice(eligible, currency), percentage: Math.round((eligible / totalBranchShare) * 100), color: '#0D9488' },
-              { label: 'Settled', value: settled, displayAmount: formatPrice(settled, currency), percentage: Math.round((settled / totalBranchShare) * 100), color: '#16A34A' },
+              { label: 'Eligible', value: eligible, displayAmount: formatPrice(eligible, currency), percentage: Math.round((eligible / totalBranchShare) * 100), color: '#00B218' },
+              { label: 'Settled', value: settled, displayAmount: formatPrice(settled, currency), percentage: Math.round((settled / totalBranchShare) * 100), color: '#0EA5E9' },
             ] : [
-              { label: 'No Settlements Yet', value: 1, displayAmount: formatPrice(0, currency), percentage: 0, color: '#64748B' },
+              { label: 'No Settlements Yet', value: 1, displayAmount: formatPrice(0, currency), percentage: 0, color: '#5B7363' },
             ]}
           />
         </div>
@@ -123,9 +123,9 @@ export function BranchDashboardScreen() {
         </div>
         <div className="xl:col-span-7">
           <DestinationProgressList title="Branch Queue Summary" items={[
-            { name: 'Assigned Tour Bookings', amountValue: Math.max(1, summary?.assignedBookingsCount ?? 0), amountDisplay: `${summary?.assignedBookingsCount ?? 0}`, color: '#0D9488' },
-            { name: 'Fulfilment Orders', amountValue: Math.max(1, summary?.recentOrdersCount ?? 0), amountDisplay: `${summary?.recentOrdersCount ?? 0}`, color: '#16A34A' },
-            { name: 'Verified Guides', amountValue: Math.max(1, summary?.verifiedGuidesCount ?? 0), amountDisplay: `${summary?.verifiedGuidesCount ?? 0}`, color: '#6D28D9' },
+            { name: 'Assigned Tour Bookings', amountValue: Math.max(1, summary?.assignedBookingsCount ?? 0), amountDisplay: `${summary?.assignedBookingsCount ?? 0}`, color: '#00B218' },
+            { name: 'Fulfilment Orders', amountValue: Math.max(1, summary?.recentOrdersCount ?? 0), amountDisplay: `${summary?.recentOrdersCount ?? 0}`, color: '#0EA5E9' },
+            { name: 'Verified Guides', amountValue: Math.max(1, summary?.verifiedGuidesCount ?? 0), amountDisplay: `${summary?.verifiedGuidesCount ?? 0}`, color: '#059669' },
           ]} />
         </div>
       </div>

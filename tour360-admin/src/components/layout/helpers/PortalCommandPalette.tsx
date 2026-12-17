@@ -70,7 +70,7 @@ export function PortalCommandPalette({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="Quick navigation">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 bg-slate-950/55 backdrop-blur-[2px]" />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 bg-black/65" />
           <motion.div initial={{ opacity: 0, scale: 0.97, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: -8 }} transition={{ duration: 0.15 }} className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-dialog">
             <div className="flex items-center gap-3 border-b border-border px-4 py-3">
               <AppIcon name="search" size={16} className="text-primary" />

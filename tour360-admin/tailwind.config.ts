@@ -19,8 +19,11 @@ const config: Config = {
         primary: {
           DEFAULT: 'var(--primary)',
           hover: 'var(--primary-hover)',
+          soft: 'var(--primary-soft)',
           foreground: 'var(--on-primary)',
         },
+        'on-primary': 'var(--on-primary)',
+        'sky-accent': 'var(--sky-accent)',
         accent: {
           DEFAULT: 'var(--accent)',
           foreground: 'var(--on-accent)',

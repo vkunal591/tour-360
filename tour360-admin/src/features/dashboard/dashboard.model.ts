@@ -100,7 +100,7 @@ export const OPERATION_TABS: FilterTab[] = [
   { key: 'order', label: 'Marketplace Orders' },
 ];
 
-export const SLICE_COLORS = ['#2563EB', '#059669', '#4F46E5', '#D97706', '#E11D48'];
+export const SLICE_COLORS = ['#00B218', '#0EA5E9', '#059669', '#D97706', '#DC2626'];
 
 export const MODE_LABELS: Record<string, string> = {
   '360': '360° Live',

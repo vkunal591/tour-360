@@ -39,7 +39,7 @@ export function PortalSidebar({
         {!collapsed && (
           <div className="min-w-0">
             <p className="truncate text-[15px] font-extrabold leading-tight tracking-tight text-white">{portalTitle}</p>
-            <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300">{portalSubtitle}</p>
+            <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-400">{portalSubtitle}</p>
           </div>
         )}
       </div>
@@ -98,7 +98,7 @@ export function PortalSidebar({
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <AppIcon name={item.icon} size={17} className={`shrink-0 ${activeChild ? 'text-sky-300' : ''}`} />
+                    <AppIcon name={item.icon} size={17} className={`shrink-0 ${activeChild ? 'text-emerald-400' : ''}`} />
                     {!collapsed && <span className="truncate">{item.label}</span>}
                   </span>
                   {!collapsed && <AppIcon name={isOpen ? 'chevronDown' : 'chevronRight'} size={14} className="shrink-0 text-slate-400" />}
@@ -115,7 +115,7 @@ export function PortalSidebar({
                             childActive ? 'bg-primary/25 font-semibold text-white ring-1 ring-primary/40' : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
                           }`}
                         >
-                          <span className={`h-1.5 w-1.5 rounded-full ${childActive ? 'bg-sky-300' : 'bg-slate-600'}`} />
+                          <span className={`h-1.5 w-1.5 rounded-full ${childActive ? 'bg-emerald-400' : 'bg-white/25'}`} />
                           <span className="truncate">{child.label}</span>
                         </Link>
                       );

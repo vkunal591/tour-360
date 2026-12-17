@@ -152,7 +152,7 @@ export function PortalShell({ portalTitle, portalSubtitle, welcomeText, navItems
       </aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-black/65" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 h-full w-64">{sidebar}</aside>
         </div>
       )}

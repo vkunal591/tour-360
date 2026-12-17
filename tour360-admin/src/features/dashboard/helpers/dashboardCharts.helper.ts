@@ -20,7 +20,7 @@ export function buildAdminDonutSlices(
       grouped.set(b.ownershipType, (grouped.get(b.ownershipType) ?? 0) + b.grossMinor);
     }
     if (grouped.size === 0) {
-      return [{ label: 'No Branch Settlements', value: 1, displayAmount: formatPrice(0, primaryCurrency), percentage: 0, color: '#64748B' }];
+      return [{ label: 'No Branch Settlements', value: 1, displayAmount: formatPrice(0, primaryCurrency), percentage: 0, color: '#5B7363' }];
     }
     const total = Array.from(grouped.values()).reduce((s, n) => s + n, 0) || 1;
     return Array.from(grouped.entries()).map(([origin, amt], idx) => ({
@@ -36,7 +36,7 @@ export function buildAdminDonutSlices(
   const total = modes.reduce((s, m) => s + (m.grossMinor || m.count), 0) || 1;
   const nonZero = modes.filter((m) => m.count > 0 || m.grossMinor > 0);
   if (nonZero.length === 0) {
-    return [{ label: 'No Transactions Yet', value: 1, displayAmount: formatPrice(0, primaryCurrency), percentage: 100, color: '#64748B' }];
+    return [{ label: 'No Transactions Yet', value: 1, displayAmount: formatPrice(0, primaryCurrency), percentage: 100, color: '#5B7363' }];
   }
   return nonZero.map((m, idx) => {
     const val = m.grossMinor || m.count;
